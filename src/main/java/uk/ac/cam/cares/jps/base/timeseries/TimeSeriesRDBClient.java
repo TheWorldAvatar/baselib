@@ -1,5 +1,11 @@
 package uk.ac.cam.cares.jps.base.timeseries;
 
+import static org.jooq.impl.DSL.avg;
+import static org.jooq.impl.DSL.count;
+import static org.jooq.impl.DSL.max;
+import static org.jooq.impl.DSL.min;
+import static org.jooq.impl.DSL.selectFrom;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -17,23 +23,20 @@ import java.util.stream.IntStream;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jooq.Condition;
-import org.jooq.CreateSchemaFinalStep;
-import org.jooq.CreateTableColumnStep;
+import org.jooq.CreateTableElementListStep;
 import org.jooq.DSLContext;
-import org.jooq.Query;
 import org.jooq.Field;
 import org.jooq.InsertValuesStep4;
 import org.jooq.InsertValuesStepN;
+import org.jooq.Query;
 import org.jooq.Record;
 import org.jooq.Record2;
 import org.jooq.Result;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.jooq.impl.DefaultDataType;
-import org.postgis.Geometry;
 
-import static org.jooq.impl.DSL.*;
-
+import net.postgis.jdbc.geometry.Geometry;
 import uk.ac.cam.cares.jps.base.exception.JPSRuntimeException;
 
 /**
@@ -376,46 +379,7 @@ public class TimeSeriesRDBClient<T> implements TimeSeriesRDBClientInterface<T> {
             // (throws Exception if not)
             checkDataIsInSameTable(dataIRI, context);
 
-            // Retrieve table corresponding to the time series connected to the data IRIs
-            Table<?> table = getTimeseriesTable(dataIRI.get(0), context);
-
-            // Create map between data IRI and the corresponding column field in the table
-            Map<String, Field<Object>> dataColumnFields = new HashMap<>();
-            for (String data : dataIRI) {
-                String columnName = getColumnName(data, context);
-                Field<Object> field = DSL.field(DSL.name(columnName));
-                dataColumnFields.put(data, field);
-            }
-
-            // Retrieve list of column fields (including fixed time column)
-            List<Field<?>> columnList = new ArrayList<>();
-            columnList.add(timeColumn);
-            for (String data : dataIRI) {
-                columnList.add(dataColumnFields.get(data));
-            }
-
-            // Potentially update bounds (if no bounds were provided)
-            if (lowerBound == null) {
-                lowerBound = context.select(min(timeColumn)).from(table).fetch(min(timeColumn)).get(0);
-            }
-            if (upperBound == null) {
-                upperBound = context.select(max(timeColumn)).from(table).fetch(max(timeColumn)).get(0);
-            }
-
-            // Perform query
-            Result<? extends Record> queryResult = context.select(columnList).from(table)
-                    .where(timeColumn.between(lowerBound, upperBound))
-                    .orderBy(timeColumn.asc()).fetch();
-
-            // Collect results and return a TimeSeries object
-            List<T> timeValues = queryResult.getValues(timeColumn);
-            List<List<?>> dataValues = new ArrayList<>();
-            for (String data : dataIRI) {
-                List<?> column = queryResult.getValues(dataColumnFields.get(data));
-                dataValues.add(column);
-            }
-
-            return new TimeSeries<>(timeValues, dataIRI, dataValues);
+            return queryTimeSeriesWithinBounds(dataIRI, lowerBound, upperBound, context);
 
         } catch (JPSRuntimeException e) {
             // Re-throw JPSRuntimeExceptions
@@ -429,6 +393,52 @@ public class TimeSeriesRDBClient<T> implements TimeSeriesRDBClientInterface<T> {
 
     }
 
+    // internal parts of querying for time series data
+
+    private TimeSeries<T> queryTimeSeriesWithinBounds(List<String> dataIRI, T lowerBound, T upperBound,
+            DSLContext context) {
+        // Retrieve table corresponding to the time series connected to the data IRIs
+        Table<?> table = getTimeseriesTable(dataIRI.get(0), context);
+
+        // Create map between data IRI and the corresponding column field in the table
+        Map<String, Field<Object>> dataColumnFields = new HashMap<>();
+        for (String data : dataIRI) {
+            String columnName = getColumnName(data, context);
+            Field<Object> field = DSL.field(DSL.name(columnName));
+            dataColumnFields.put(data, field);
+        }
+
+        // Retrieve list of column fields (including fixed time column)
+        List<Field<?>> columnList = new ArrayList<>();
+        columnList.add(timeColumn);
+        for (String data : dataIRI) {
+            columnList.add(dataColumnFields.get(data));
+        }
+
+        // Potentially update bounds (if no bounds were provided)
+        if (lowerBound == null) {
+            lowerBound = context.select(min(timeColumn)).from(table).fetch(min(timeColumn)).get(0);
+        }
+        if (upperBound == null) {
+            upperBound = context.select(max(timeColumn)).from(table).fetch(max(timeColumn)).get(0);
+        }
+
+        // Perform query
+        Result<? extends Record> queryResult = context.select(columnList).from(table)
+                .where(timeColumn.between(lowerBound, upperBound))
+                .orderBy(timeColumn.asc()).fetch();
+
+        // Collect results and return a TimeSeries object
+        List<T> timeValues = queryResult.getValues(timeColumn);
+        List<List<?>> dataValues = new ArrayList<>();
+        for (String data : dataIRI) {
+            List<?> column = queryResult.getValues(dataColumnFields.get(data));
+            dataValues.add(column);
+        }
+
+        return new TimeSeries<>(timeValues, dataIRI, dataValues);
+    }
+
     /**
      * Retrieve entire time series from RDB
      * 
@@ -437,6 +447,76 @@ public class TimeSeriesRDBClient<T> implements TimeSeriesRDBClientInterface<T> {
      */
     public TimeSeries<T> getTimeSeries(List<String> dataIRI, Connection conn) {
         return getTimeSeriesWithinBounds(dataIRI, null, null, conn);
+    }
+
+    /**
+     * Retrieve multiple time series from RDB
+     * 
+     * @param dataIRI list of data IRIs provided as string
+     * @param conn    connection to the RDB
+     */
+    public Map<String, TimeSeries<T>> bulkGetTimeSeries(List<String> dataIRI, Connection conn) {
+
+        Map<String, TimeSeries<T>> timeSeriesDataMap = new HashMap<>();
+
+        // Initialise connection and set jOOQ DSL context
+        DSLContext context = DSL.using(conn, DIALECT);
+
+        // All database interactions in try-block to ensure closure of connection
+        try {
+
+            // Check if central database lookup table exists
+            if (!checkCentralTableExists(conn)) {
+                throw new JPSRuntimeException(
+                        exceptionPrefix + "Central RDB lookup table has not been initialised yet");
+            }
+
+            // Get a map of time series to data series
+
+            Map<String, List<String>> tsIriToDataIriListMap = getTimeseriesOfDataseries(dataIRI, context);
+
+            tsIriToDataIriListMap.forEach((tsIri, dataIris) -> {
+                // TODO: this should be done in parallel
+                // TODO: allow bounds to be defined by calling code (currently always null)
+                TimeSeries<T> tsData = queryTimeSeriesWithinBounds(dataIris, null, null, context);
+
+                timeSeriesDataMap.put(tsIri, tsData);
+
+            });
+
+            return timeSeriesDataMap;
+
+        } catch (JPSRuntimeException e) {
+            // Re-throw JPSRuntimeExceptions
+            throw e;
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage());
+            // Throw all exceptions incurred by jooq (i.e. by SQL interactions with
+            // database) as JPSRuntimeException with respective message
+            throw new JPSRuntimeException(exceptionPrefix + SQL_ERROR, e);
+        }
+    }
+
+    /**
+     * Get time series IRI of all dataIRIs
+     * Requires existing RDB connection;
+     * 
+     * @param dataIRI list of data IRIs provided as string
+     * @param context
+     */
+    private Map<String, List<String>> getTimeseriesOfDataseries(List<String> dataIRI, DSLContext context) {
+
+        Table<?> table = getDSLTable(DB_TABLE_NAME);
+
+        List<Condition> conditions = dataIRI.stream().map(DATA_IRI_COLUMN::eq).collect(Collectors.toList());
+
+        Condition combinedCondition = DSL.or(conditions);
+
+        Result<Record2<String, String>> queryResult = context.select(TS_IRI_COLUMN, DATA_IRI_COLUMN).from(table)
+                .where(combinedCondition).fetch();
+
+        return queryResult.intoGroups(TS_IRI_COLUMN, DATA_IRI_COLUMN);
+
     }
 
     /**
@@ -785,10 +865,8 @@ public class TimeSeriesRDBClient<T> implements TimeSeriesRDBClientInterface<T> {
         DSLContext context = DSL.using(conn, DIALECT);
         // Initialise central lookup table: only creates empty table if it does not
         // exist, otherwise it is left unchanged
-        try (CreateTableColumnStep createStep = context.createTableIfNotExists(getDSLTable(DB_TABLE_NAME))) {
-            createStep.column(DATA_IRI_COLUMN).column(TS_IRI_COLUMN)
-                    .column(TABLENAME_COLUMN).column(COLUMNNAME_COLUMN).execute();
-        }
+        context.createTableIfNotExists(getDSLTable(DB_TABLE_NAME)).column(DATA_IRI_COLUMN).column(TS_IRI_COLUMN)
+                .column(TABLENAME_COLUMN).column(COLUMNNAME_COLUMN).execute();
         context.createIndex().on(getDSLTable(DB_TABLE_NAME),
                 Arrays.asList(DATA_IRI_COLUMN, TS_IRI_COLUMN, TABLENAME_COLUMN, COLUMNNAME_COLUMN)).execute();
     }
@@ -891,33 +969,25 @@ public class TimeSeriesRDBClient<T> implements TimeSeriesRDBClientInterface<T> {
 
         List<String> additionalGeomColumns = new ArrayList<>();
         List<Class<?>> classForAdditionalGeomColumns = new ArrayList<>();
-        CreateTableColumnStep createStep = null;
-        try {
-            // Create table
-            createStep = context.createTableIfNotExists(getDSLTable(tsTable));
+        // Create table
+        CreateTableElementListStep createStep = context.createTableIfNotExists(getDSLTable(tsTable));
 
-            // Create time column
-            createStep = createStep.column(timeColumn);
+        // Create time column
+        createStep = createStep.column(timeColumn);
 
-            // Create 1 column for each value
-            for (int i = 0; i < dataIRI.size(); i++) {
-                if (Geometry.class.isAssignableFrom(dataClass.get(i))) {
-                    // these columns will be added with their respective restrictions
-                    additionalGeomColumns.add(dataColumnNames.get(dataIRI.get(i)));
-                    classForAdditionalGeomColumns.add(dataClass.get(i));
-                } else {
-                    createStep = createStep.column(dataColumnNames.get(dataIRI.get(i)),
-                            DefaultDataType.getDataType(DIALECT, dataClass.get(i)));
-                }
-            }
-
-            // Send consolidated request to RDB
-            createStep.execute();
-        } finally {
-            if (createStep != null) {
-                createStep.close();
+        // Create 1 column for each value
+        for (int i = 0; i < dataIRI.size(); i++) {
+            if (Geometry.class.isAssignableFrom(dataClass.get(i))) {
+                // these columns will be added with their respective restrictions
+                additionalGeomColumns.add(dataColumnNames.get(dataIRI.get(i)));
+                classForAdditionalGeomColumns.add(dataClass.get(i));
+            } else {
+                createStep = createStep.column(dataColumnNames.get(dataIRI.get(i)),
+                        DefaultDataType.getDataType(DIALECT, dataClass.get(i)));
             }
         }
+        // Send consolidated request to RDB
+        createStep.execute();
 
         // create index on time column for quicker searches
         context.createUniqueIndex().on(getDSLTable(tsTable), timeColumn).execute();
@@ -1006,7 +1076,7 @@ public class TimeSeriesRDBClient<T> implements TimeSeriesRDBClientInterface<T> {
             List<String> additionalGeomColumns = new ArrayList<>();
             List<Class<?>> classForAdditionalGeomColumns = new ArrayList<>();
             // Create table
-            CreateTableColumnStep createStep = context.createTableIfNotExists(getDSLTable(tsTable));
+            CreateTableElementListStep createStep = context.createTableIfNotExists(getDSLTable(tsTable));
 
             // Create time column
             createStep = createStep.column(timeColumn);
@@ -1522,6 +1592,20 @@ public class TimeSeriesRDBClient<T> implements TimeSeriesRDBClientInterface<T> {
     }
 
     /**
+     * Retrieve multiple time series from RDB
+     * 
+     * @param dataIRI list of data IRIs provided as string
+     */
+    public Map<String, TimeSeries<T>> bulkGetTimeSeries(List<String> dataIRI) {
+        try (Connection conn = getConnection()) {
+            return bulkGetTimeSeries(dataIRI, conn);
+        } catch (SQLException e) {
+            LOGGER.error(e.getMessage());
+            throw new JPSRuntimeException(exceptionPrefix + CONNECTION_ERROR, e);
+        }
+    }
+
+    /**
      * returns a TimeSeries object with the latest value of the given IRI
      * 
      * @param dataIRI
@@ -1781,9 +1865,7 @@ public class TimeSeriesRDBClient<T> implements TimeSeriesRDBClientInterface<T> {
 
     private void initSchemaIfNotExists(Connection conn) {
         DSLContext context = DSL.using(conn, DIALECT);
-        try (CreateSchemaFinalStep createStep = context.createSchemaIfNotExists(DSL.name(schema))) {
-            createStep.execute();
-        }
+        context.createSchemaIfNotExists(DSL.name(schema)).execute();
     }
 
     private Table<Record> getDSLTable(String tableName) {
