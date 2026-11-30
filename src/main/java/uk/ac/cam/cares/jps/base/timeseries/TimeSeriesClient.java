@@ -239,7 +239,7 @@ public class TimeSeriesClient<T> {
         // create random time series IRI
         List<String> tsIRIs = new ArrayList<>(dataIRIs.size());
 
-        List<TimeSeriesKgMetadata> timeSeriesKgMetadataList = new ArrayList<>();
+        List<TimeSeriesKgMetadata> timeSeriesKgMetadataList = new ArrayList<>(dataIRIs.size());
 
         for (int i = 0; i < dataIRIs.size(); i++) {
             String tsIRI = TimeSeriesSparql.TIMESERIES_NAMESPACE + "Timeseries_" + UUID.randomUUID();
@@ -616,6 +616,17 @@ public class TimeSeriesClient<T> {
      */
     public TimeSeries<T> getTimeSeries(List<String> dataIRIs, Connection conn) {
         return getTimeSeriesWithinBounds(dataIRIs, null, null, conn);
+    }
+
+    /**
+     * Retrieve potentially multiple time series data history for given dataIRIs
+     * 
+     * @param dataIRIs list of data IRIs provided as string
+     * @param conn     connection to the RDB
+     * @return All data series from dataIRIs list as single TimeSeries object
+     */
+    public Map<String, TimeSeries<T>> bulkGetTimeSeries(List<String> dataIRIs, Connection conn) {
+        return rdbClient.bulkGetTimeSeries(dataIRIs, conn);
     }
 
     /**
@@ -1301,10 +1312,7 @@ public class TimeSeriesClient<T> {
      */
     public void bulkInitTimeSeries(List<List<String>> dataIRIs, List<List<Class<?>>> dataClass, List<String> timeUnit,
             Integer srid, Connection conn) {
-        List<Type> types = new ArrayList<>(dataIRIs.size());
-        for (int i = 0; i < dataIRIs.size(); i++) {
-            types.add(Type.GENERAL);
-        }
+        List<Type> types = Collections.nCopies(dataIRIs.size(), Type.GENERAL);
         bulkInitTimeSeries(dataIRIs, dataClass, timeUnit, srid, conn, types, null, null);
     }
 
@@ -1358,7 +1366,8 @@ public class TimeSeriesClient<T> {
                     exceptionPrefix + "one or more provided data IRI contains an existing time series");
         }
 
-        if (!rdbClient.timeSeriesExists(timeSeriesIri, conn)) {
+        // timeseries IRI check is not applicable to TimeSeriesRDBClientOntop
+        if (!(rdbClient instanceof TimeSeriesRDBClientOntop) && !rdbClient.timeSeriesExists(timeSeriesIri, conn)) {
             throw new JPSRuntimeException(
                     exceptionPrefix + "provided time series does not exist");
         }
