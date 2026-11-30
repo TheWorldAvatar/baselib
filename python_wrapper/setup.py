@@ -2,7 +2,7 @@ from setuptools import setup, find_namespace_packages
 
 setup(
     name='twa',
-    version='0.0.12',
+    version='0.0.13',
     author='Jiaru Bai; Daniel Nurkowski',
     author_email='jb2197@cam.ac.uk; danieln@cmclinnovations.com',
     license='MIT',
@@ -20,7 +20,7 @@ setup(
         'rdflib==7.0.0',
         'requests',
         'flask',
-        'gunicorn==20.0.4',
+        'gunicorn==22.0.0',
         'Flask-APScheduler',
         'python-dotenv',
         'yagmail',
