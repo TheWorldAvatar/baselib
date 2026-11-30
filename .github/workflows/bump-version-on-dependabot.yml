@@ -1,0 +1,57 @@
+name: Bump Java project version for Dependabot
+
+on:
+  pull_request_target:
+    branches:
+      - main
+    paths:
+      - "pom.xml"
+    types:
+      - opened
+
+permissions:
+  contents: write
+
+jobs:
+  bump-version:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Dependabot branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - name: Increment project version
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          pom = Path("pom.xml")
+          text = pom.read_text()
+          pattern = re.compile(
+              r"(<name>jps-base-lib</name>\s*(?:<!--.*?-->\s*)*<version>)"
+              r"(\d+(?:\.\d+)*)(</version>)",
+              re.DOTALL,
+          )
+          match = pattern.search(text)
+          if match is None:
+              raise SystemExit("Could not find a numeric project version in pom.xml")
+
+          parts = match.group(2).split(".")
+          parts[-1] = str(int(parts[-1]) + 1)
+          version = ".".join(parts)
+          pom.write_text(text[:match.start(2)] + version + text[match.end(2):])
+          print(f"Incremented project version to {version}")
+          PY
+
+      - name: Commit and push version change
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "baslib-java+github-actions[bot]@users.noreply.github.com"
+          git add pom.xml
+          git commit -m "Bump project version for Dependabot"
+          git push origin "HEAD:$PR_BRANCH"
