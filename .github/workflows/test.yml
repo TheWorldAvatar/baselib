@@ -15,6 +15,7 @@ on:
     paths:
       - src/*
       - pom.xml
+      - bom/pom.xml
       - docker/*
       - .github/scripts/maven-settings.xml
       - .github/workflows/test.yml
