@@ -29,16 +29,42 @@ jobs:
           namespace = "{http://maven.apache.org/POM/4.0.0}"
           project = ET.parse("pom.xml").getroot()
           version = project.findtext(f"{namespace}version")
-          if version is None:
-              version = project.findtext(f"{namespace}parent/{namespace}version")
-          if version is None:
-              raise SystemExit("Could not find the project or parent version in pom.xml")
-
-          version = version.strip()
-          if not re.fullmatch(r"\d+(?:\.\d+)*", version):
+          if version is not None:
               raise SystemExit(
-                  f"Project version '{version}' contains a qualifier; use a numeric release version."
+                  f"Project version '{version}' explicitly specified, should be inherited from parent."
               )
 
-          print(f"Project version '{version}' has no qualifier.")
+          parent = project.find(f"{namespace}parent")
+          parent_version = (
+              parent.findtext(f"{namespace}version") if parent is not None else None
+          )
+              
+          if parent_version is None:
+              raise SystemExit("Could not find the parent version in pom.xml")
+
+          parent_version = parent_version.strip()
+          if not re.fullmatch(r"\d+(?:\.\d+)*", parent_version):
+              raise SystemExit(
+                  f"Project version '{parent_version}' contains a qualifier; use a numeric release version."
+              )
+
+          print(f"Project version '{parent_version}' has no qualifier.")
+
+          bom = ET.parse("bom/pom.xml").getroot()
+          bom_version = bom.findtext(f"{namespace}version")
+
+          if parent_version is None:
+              raise SystemExit("Could not find the BOM reference version in pom.xml")
+          if bom_version is None:
+              raise SystemExit("Could not find the BOM version in bom/pom.xml")
+
+          parent_version = parent_version.strip()
+          bom_version = bom_version.strip()
+          if parent_version != bom_version:
+              raise SystemExit(
+                  f"BOM version mismatch: pom.xml references '{parent_version}' "
+                  f"but bom/pom.xml declares '{bom_version}'."
+              )
+
+          print(f"BOM version '{bom_version}' matches the reference in pom.xml.")
           PY
