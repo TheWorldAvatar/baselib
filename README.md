@@ -20,7 +20,23 @@ The following needs to be added to your Maven `settings.xml` file, which should 
 
 ## Usage
 
-To be written
+The library inherits its dependency and plugin management from the
+`io.theworldavatar:theworldavatar-bom` POM in `bom/pom.xml`. Other projects can
+import the BOM to use its managed dependency versions:
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.theworldavatar</groupId>
+            <artifactId>theworldavatar-bom</artifactId>
+            <version>2.0.3</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+```
 
 ## Time-series benchmarks
 

@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - pom.xml
+      - bom/pom.xml
       - .github/workflows/check-version.yml
   workflow_dispatch:
 
@@ -26,9 +27,12 @@ jobs:
           import xml.etree.ElementTree as ET
 
           namespace = "{http://maven.apache.org/POM/4.0.0}"
-          version = ET.parse("pom.xml").getroot().findtext(f"{namespace}version")
+          project = ET.parse("pom.xml").getroot()
+          version = project.findtext(f"{namespace}version")
           if version is None:
-              raise SystemExit("Could not find the project version in pom.xml")
+              version = project.findtext(f"{namespace}parent/{namespace}version")
+          if version is None:
+              raise SystemExit("Could not find the project or parent version in pom.xml")
 
           version = version.strip()
           if not re.fullmatch(r"\d+(?:\.\d+)*", version):
