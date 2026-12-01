@@ -5,8 +5,7 @@ on:
     branches:
       - main
     paths:
-      - pom.xml
-      - bom/pom.xml
+      - .mvn/maven.config
       - .github/workflows/check-version.yml
   workflow_dispatch:
 
@@ -20,51 +19,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Check project version has no qualifier
+      - name: Check revision has no qualifier
         run: |
-          python3 - <<'PY'
-          import re
-          import xml.etree.ElementTree as ET
+          revision=$(sed -n 's/^-Drevision=//p' .mvn/maven.config)
+          if [[ ! "$revision" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Revision '$revision' contains a qualifier or is missing; use a numeric release version."
+            exit 1
+          fi
 
-          namespace = "{http://maven.apache.org/POM/4.0.0}"
-          project = ET.parse("pom.xml").getroot()
-          version = project.findtext(f"{namespace}version")
-          if version is not None:
-              raise SystemExit(
-                  f"Project version '{version}' explicitly specified, should be inherited from parent."
-              )
-
-          parent = project.find(f"{namespace}parent")
-          parent_version = (
-              parent.findtext(f"{namespace}version") if parent is not None else None
-          )
-              
-          if parent_version is None:
-              raise SystemExit("Could not find the parent version in pom.xml")
-
-          parent_version = parent_version.strip()
-          if not re.fullmatch(r"\d+(?:\.\d+)*", parent_version):
-              raise SystemExit(
-                  f"Project version '{parent_version}' contains a qualifier; use a numeric release version."
-              )
-
-          print(f"Project version '{parent_version}' has no qualifier.")
-
-          bom = ET.parse("bom/pom.xml").getroot()
-          bom_version = bom.findtext(f"{namespace}version")
-
-          if parent_version is None:
-              raise SystemExit("Could not find the BOM reference version in pom.xml")
-          if bom_version is None:
-              raise SystemExit("Could not find the BOM version in bom/pom.xml")
-
-          parent_version = parent_version.strip()
-          bom_version = bom_version.strip()
-          if parent_version != bom_version:
-              raise SystemExit(
-                  f"BOM version mismatch: pom.xml references '{parent_version}' "
-                  f"but bom/pom.xml declares '{bom_version}'."
-              )
-
-          print(f"BOM version '{bom_version}' matches the reference in pom.xml.")
-          PY
+          echo "Revision '$revision' has no qualifier."
