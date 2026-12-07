@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -61,7 +61,7 @@ public class TimeSeriesClientIntegrationTest {
     private static final BlazegraphContainer blazegraph = new BlazegraphContainer();
     // Create Docker container with postgres 13.3 image from Docker Hub
     @Container
-    private static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:13.3");
+    private static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:13.3");
 
     // Initialise 2 test time series data sets
     @BeforeEach

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.utility.DockerImageName;
 
@@ -27,7 +27,7 @@ public class TimeSeriesPostGISIntegrationTest {
     private static DockerImageName myImage = DockerImageName.parse("postgis/postgis:14-3.3")
             .asCompatibleSubstituteFor("postgres");
     @Container
-    private static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(myImage).withUsername(user)
+    private static PostgreSQLContainer postgres = new PostgreSQLContainer(myImage).withUsername(user)
             .withPassword(password);
     // RDB client
     protected TimeSeriesRDBClientInterface<Integer> tsClient;
