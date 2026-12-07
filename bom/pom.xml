@@ -424,20 +424,17 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-jar-plugin</artifactId>
                     <version>3.5.1</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-war-plugin</artifactId>
+                    <version>3.5.1</version>
                     <configuration>
-                        <archive>
-                            <manifest>
-                                <!-- Adds the copied dependencies to the classpath so the .jar can
-                                find them at runtime. -->
-                                <addClasspath>true</addClasspath>
-                                <classpathPrefix>./lib/</classpathPrefix>
-                                <classpathLayoutType>simple</classpathLayoutType>
-                                <useUniqueVersions>false</useUniqueVersions>
-                            </manifest>
-                        </archive>
-                        <outputDirectory>${project.build.directory}</outputDirectory>
+                        <warName>${project.artifactId}##${project.version}</warName>
                     </configuration>
                 </plugin>
+
 
                 <!-- Downloads and extracts ZIP archives from Maven repository -->
                 <plugin>
