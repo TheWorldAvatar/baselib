@@ -898,7 +898,8 @@ public class RemoteStoreClient implements TripleStoreClientInterface {
         // then send the post request
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
             // the returned CloseableHttpResponse should be handled with try-with-resources
-            CloseableHttpResponse response = httpClient.execute(postRequest);
+            CloseableHttpResponse response = CloseableHttpResponse.adapt(
+                    httpClient.executeOpen(null, postRequest, null));
             int statusCode = response.getCode();
             if (statusCode < 200 || statusCode > 300) {
                 throw new JPSRuntimeException(

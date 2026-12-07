@@ -265,7 +265,12 @@ public class AuthenticatedRemoteStoreIntegrationTest {
         request.setEntity(configEntity);
         // Send request
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            httpClient.execute(request);
+            httpClient.execute(null,request, response -> {
+                if (response.getCode() != 201) {
+                    throw new JPSRuntimeException("Unable to create namespace: " + response.getReasonPhrase());
+                }
+                return null;
+            });
         } catch (IOException e) {
             throw new JPSRuntimeException("Unable to create namespace: " + e.getMessage());
         }
