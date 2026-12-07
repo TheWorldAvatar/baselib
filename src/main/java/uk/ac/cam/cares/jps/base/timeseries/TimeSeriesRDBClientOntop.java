@@ -36,6 +36,7 @@ import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.jooq.impl.DefaultDataType;
 import org.jooq.impl.SQLDataType;
+import org.jooq.impl.QOM.GenerationMode;
 
 import net.postgis.jdbc.geometry.Geometry;
 import net.postgis.jdbc.geometry.Point;
@@ -86,15 +87,15 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
     private static final String DATA_TYPE_INDEX = "data_type_index";
     private static final Field<Integer> DATA_TYPE_INDEX_COLUMN = DSL.field(DSL.name(DATA_TYPE_INDEX), Integer.class);
     private static final Field<Integer> DATA_TYPE_INDEX_COLUMN_SERIAL = DSL.field(DSL.name(DATA_TYPE_INDEX),
-            SQLDataType.INTEGER.identity(true));// makes the value increment automatically
+            SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));// makes the value increment automatically
 
     private static final String DATA_IRI_INDEX = "data_iri_index";
     private static final Field<Integer> DATA_IRI_INDEX_COLUMN = DSL.field(DSL.name(DATA_IRI_INDEX), Integer.class);
     private static final Field<Integer> DATA_IRI_INDEX_COLUMN_SERIAL = DSL.field(DSL.name(DATA_IRI_INDEX),
-            SQLDataType.INTEGER.identity(true));
+            SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
     private static final Field<Integer> DATA_INDEX_COLUMN = DSL.field(DSL.name("id"),
-            SQLDataType.INTEGER.identity(true));
+            SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
     private static final Field<String> UNIT_COLUMN = DSL.field(DSL.name("unit"), String.class);
 
@@ -325,8 +326,8 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
     private DataColumnMetadata getDataColumnMetadata(List<String> dataIriList, Connection conn) {
         DSLContext context = DSL.using(conn);
 
-        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_TYPE_INDEX), SQLDataType.INTEGER.identity(true));
-        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_TYPE_INDEX), SQLDataType.INTEGER.identity(true));
+        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_TYPE_INDEX), SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
+        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_TYPE_INDEX), SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
         Result<Record3<String, String, Integer>> queryResult;
         try {
@@ -663,8 +664,8 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
     public T getMaxTime(String dataIRI, Connection conn) {
         DSLContext context = DSL.using(conn);
 
-        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_IRI_INDEX), SQLDataType.INTEGER.identity(true));
-        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_IRI_INDEX), SQLDataType.INTEGER.identity(true));
+        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_IRI_INDEX), SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
+        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_IRI_INDEX), SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
         return context.select(timeColumn)
                 .from(getDSLTable(TS_DATA_TABLE).as("a"))
@@ -676,8 +677,8 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
     public T getMinTime(String dataIRI, Connection conn) {
         DSLContext context = DSL.using(conn);
 
-        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_IRI_INDEX), SQLDataType.INTEGER.identity(true));
-        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_IRI_INDEX), SQLDataType.INTEGER.identity(true));
+        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_IRI_INDEX), SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
+        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_IRI_INDEX), SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
         return context.select(timeColumn)
                 .from(getDSLTable(TS_DATA_TABLE).as("a"))
