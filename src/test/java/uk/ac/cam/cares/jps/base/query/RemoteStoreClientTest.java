@@ -335,11 +335,11 @@ public class RemoteStoreClientTest {
     public void testGet() {
 
         String expected = """
-                <rdf:RDF\r
-                    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"\r
-                    xmlns:j.0="http://www.theworldavatar.com/ontology/ontowaste/OntoWaste.owl#">\r
-                  <j.0:FoodCourt rdf:about="http://www.theworldavatar.com/kb/sgp/singapore/wastenetwork/FoodCourt-001.owl#FoodCourt-001"/>\r
-                </rdf:RDF>\r
+                <rdf:RDF
+                    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                    xmlns:j.0="http://www.theworldavatar.com/ontology/ontowaste/OntoWaste.owl#">
+                  <j.0:FoodCourt rdf:about="http://www.theworldavatar.com/kb/sgp/singapore/wastenetwork/FoodCourt-001.owl#FoodCourt-001"/>
+                </rdf:RDF>
                 """;
 
         // mock result
@@ -362,7 +362,7 @@ public class RemoteStoreClientTest {
         verify(kbClient).get(resourceUrl, accept);
         verify(kbClient).executeConstruct(any(Query.class));
 
-        assertEquals(expected, result);
+        assertEquals(expected, result.replace("\r", ""));
     }
 
     /**
