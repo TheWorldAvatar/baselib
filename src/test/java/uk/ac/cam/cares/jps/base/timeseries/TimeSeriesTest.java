@@ -17,15 +17,14 @@ import uk.ac.cam.cares.jps.base.exception.JPSRuntimeException;
 
 public class TimeSeriesTest {
 
-    TimeSeries<Instant> ts;
-    List<String> dataIRI = new ArrayList<>();
-    List<Instant> timeList = new ArrayList<>();
-    List<Double> data1 = new ArrayList<>();
-    List<String> data2 = new ArrayList<>();
-    List<Integer> data3 = new ArrayList<>();
-    List<Double> data4 = new ArrayList<>();
-    List<Point> data5 = new ArrayList<>();
-    List<List<?>> dataToAdd = new ArrayList<>();
+    private final List<String> dataIRI = new ArrayList<>();
+    private final List<Instant> timeList = new ArrayList<>();
+    private final List<Double> data1 = new ArrayList<>();
+    private final List<String> data2 = new ArrayList<>();
+    private final List<Integer> data3 = new ArrayList<>();
+    private final List<Double> data4 = new ArrayList<>();
+    private final List<Point> data5 = new ArrayList<>();
+    private final List<List<?>> dataToAdd = new ArrayList<>();
 
     @BeforeEach
     public void initialiseData() {
@@ -61,14 +60,14 @@ public class TimeSeriesTest {
     @Test
     public void testConstructorWithoutDataIRI() {
         Assertions.assertThrows(JPSRuntimeException.class,
-                () -> ts = new TimeSeries<Instant>(timeList, new ArrayList<>(), new ArrayList<>()));
+                () -> new TimeSeries<Instant>(timeList, new ArrayList<>(), new ArrayList<>()));
     }
 
     @Test
     public void testConstructorWithWrongDataIRIsize() {
         Assertions.assertThrows(JPSRuntimeException.class, () -> {
             dataToAdd.remove(dataToAdd.size() - 1);
-            ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
+            new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
         });
     }
 
@@ -76,7 +75,7 @@ public class TimeSeriesTest {
     public void testConstructorWithWrongDataSeriesLength() {
         Assertions.assertThrows(JPSRuntimeException.class, () -> {
             dataToAdd.get(0).remove(0);
-            ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
+            new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
         });
     }
 
@@ -88,7 +87,7 @@ public class TimeSeriesTest {
     public void testGetTimes() {
         // constructor for TimeSeries object takes: time column, dataIRIs, and
         // corresponding values in lists
-        ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
+        TimeSeries<Instant> ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
         Assertions.assertEquals(ts.getTimes(), timeList);
     }
 
@@ -96,7 +95,7 @@ public class TimeSeriesTest {
     public void testGetDataIRI() {
         // constructor for TimeSeries object takes: time column, dataIRIs, and
         // corresponding values in lists
-        ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
+        TimeSeries<Instant> ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
         for (String iri : ts.getDataIRIs()) {
             Assertions.assertTrue(dataIRI.contains(iri));
         }
@@ -106,7 +105,7 @@ public class TimeSeriesTest {
     public void testGetValues() {
         // Constructor for TimeSeries object takes: time column, dataIRIs, and
         // corresponding values in lists
-        ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
+        TimeSeries<Instant> ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
         Assertions.assertEquals(ts.getValues(dataIRI.get(0)), data1);
         Assertions.assertEquals(ts.getValues(dataIRI.get(1)), data2);
         Assertions.assertEquals(ts.getValues(dataIRI.get(2)), data3);
@@ -121,7 +120,7 @@ public class TimeSeriesTest {
     public void testGetValuesAsDouble() {
         // Constructor for TimeSeries object takes: time column, dataIRIs, and
         // corresponding values in lists
-        ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
+        TimeSeries<Instant> ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
         Assertions.assertEquals(ts.getValuesAsDouble(dataIRI.get(0)), data1);
         Assertions.assertEquals(ts.getValuesAsDouble(dataIRI.get(0)).get(0).getClass(), Double.class);
         Assertions.assertEquals(ts.getValuesAsDouble(dataIRI.get(3)), data4);
@@ -144,7 +143,7 @@ public class TimeSeriesTest {
     public void testGetValuesAsString() {
         // Constructor for TimeSeries object takes: time column, dataIRIs, and
         // corresponding values in lists
-        ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
+        TimeSeries<Instant> ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
         for (String data : dataIRI) {
             Assertions.assertEquals(ts.getValuesAsString(data).get(0).getClass(), String.class);
         }
@@ -157,7 +156,7 @@ public class TimeSeriesTest {
     public void testGetValuesAsInteger() {
         // Constructor for TimeSeries object takes: time column, dataIRIs, and
         // corresponding values in lists
-        ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
+        TimeSeries<Instant> ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
         Assertions.assertEquals(ts.getValuesAsInteger(dataIRI.get(0)), data3);
         Assertions.assertEquals(ts.getValuesAsInteger(dataIRI.get(0)).get(0).getClass(), Integer.class);
         Assertions.assertEquals(ts.getValuesAsInteger(dataIRI.get(2)).get(0).getClass(), Integer.class);
@@ -174,7 +173,7 @@ public class TimeSeriesTest {
 
     @Test
     public void testGetValuesAsPoint() {
-        ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
+        TimeSeries<Instant> ts = new TimeSeries<Instant>(timeList, dataIRI, dataToAdd);
         Assertions.assertEquals(ts.getValuesAsPoint(dataIRI.get(4)), data5);
         Assertions.assertNull(ts.getValuesAsPoint("data0"));
         try {
