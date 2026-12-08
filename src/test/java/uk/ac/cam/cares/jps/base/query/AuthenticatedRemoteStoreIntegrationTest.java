@@ -64,7 +64,7 @@ public class AuthenticatedRemoteStoreIntegrationTest {
             .where(Rdf.iri(s).has(Rdf.iri(p), o1Var).and(Rdf.iri(s).has(Rdf.iri(p2), o2Var))).getQueryString();
 
     @Container
-    public static BlazegraphContainer blazegraph = new BlazegraphContainer().withAuthentication();
+    public static BlazegraphContainer blazegraph = new BlazegraphContainer(true);
 
     @BeforeAll
     public static void initialise() throws URISyntaxException, IOException, InterruptedException {
