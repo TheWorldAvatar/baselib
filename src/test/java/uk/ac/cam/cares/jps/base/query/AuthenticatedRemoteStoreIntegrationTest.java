@@ -7,7 +7,6 @@ import java.net.URISyntaxException;
 import java.nio.file.Paths;
 import java.util.Base64;
 
-import org.apache.hc.client5.http.classic.methods.HttpDelete;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
@@ -23,8 +22,8 @@ import org.eclipse.rdf4j.sparqlbuilder.core.query.Queries;
 import org.eclipse.rdf4j.sparqlbuilder.core.query.SelectQuery;
 import org.eclipse.rdf4j.sparqlbuilder.rdf.Rdf;
 import org.json.JSONArray;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Container;
@@ -265,7 +264,7 @@ public class AuthenticatedRemoteStoreIntegrationTest {
         request.setEntity(configEntity);
         // Send request
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            httpClient.execute(null,request, response -> {
+            httpClient.execute(null, request, response -> {
                 if (response.getCode() != 201) {
                     throw new JPSRuntimeException("Unable to create namespace: " + response.getReasonPhrase());
                 }
@@ -276,16 +275,4 @@ public class AuthenticatedRemoteStoreIntegrationTest {
         }
     }
 
-    public static void deleteNamespace(String namespace) {
-        HttpDelete request = new HttpDelete(baseEndpoint + "/" + namespace);
-        String auth = BlazegraphContainer.USERNAME + ":" + BlazegraphContainer.PASSWORD;
-        String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
-        request.setHeader(HttpHeaders.AUTHORIZATION, "Basic " + encodedAuth);
-        // Send request
-        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            httpClient.execute(request);
-        } catch (IOException e) {
-            throw new JPSRuntimeException("Unable to delete namespace: " + e.getMessage());
-        }
-    }
 }
