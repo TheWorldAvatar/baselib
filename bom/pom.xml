@@ -35,20 +35,27 @@
         <owlapi.version>5.5.1</owlapi.version>
         <commons-validator.version>1.11.0</commons-validator.version>
         <commons-io.version>2.22.0</commons-io.version>
-        <jcommon.version>1.0.16</jcommon.version>
+        <jcommon.version>1.0.24</jcommon.version>
         <postgis.version>2025.1.1</postgis.version>
         <fasterxml.jackson.version>2.23.0</fasterxml.jackson.version>
         <tools.jackson.version>3.3.0</tools.jackson.version>
         <jmh.version>1.37</jmh.version>
+        <netty.version>4.2.21.Final</netty.version>
+        <mockserver.version>9.4.1</mockserver.version>
+        <dockerjava.version>3.7.1</dockerjava.version>
+        <swagger.version>3.0.0</swagger.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
 
+            <!-- Source: https://mvnrepository.com/artifact/io.netty/netty-bom -->
             <dependency>
-                <groupId>uk.ac.cam.cares.jps</groupId>
-                <artifactId>jps-base-lib</artifactId>
-                <version>${revision}</version>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- Source: https://mvnrepository.com/artifact/com.fasterxml.jackson/jackson-bom -->
@@ -164,11 +171,55 @@
                 <scope>import</scope>
             </dependency>
 
+            <!-- Source: https://mvnrepository.com/artifact/org.mock-server/mockserver-bom -->
+            <dependency>
+                <groupId>org.mock-server</groupId>
+                <artifactId>mockserver-bom</artifactId>
+                <version>${mockserver.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/com.github.docker-java/docker-java-bom -->
+            <dependency>
+                <groupId>com.github.docker-java</groupId>
+                <artifactId>docker-java-bom</artifactId>
+                <version>${dockerjava.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/io.swagger.core.v3/swagger-bom -->
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-bom</artifactId>
+                <version>${swagger.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/org.jooq/jooq-bom -->
+            <dependency>
+                <groupId>org.jooq</groupId>
+                <artifactId>jooq-bom</artifactId>
+                <version>${jooq.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/com.google.guava/guava-bom -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava-bom</artifactId>
+                <version>${guava.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
             <!-- Versions for dependencies used directly by this project. -->
             <dependency>
                 <groupId>org.jooq</groupId>
                 <artifactId>jooq</artifactId>
-                <version>${jooq.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.postgresql</groupId>
@@ -178,7 +229,6 @@
             <dependency>
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
-                <version>${guava.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.json</groupId>
@@ -225,8 +275,10 @@
                 <artifactId>opencsv</artifactId>
                 <version>${opencsv.version}</version>
             </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/org.jfree/jcommon -->
             <dependency>
-                <groupId>jfree</groupId>
+                <groupId>org.jfree</groupId>
                 <artifactId>jcommon</artifactId>
                 <version>${jcommon.version}</version>
             </dependency>
@@ -290,7 +342,6 @@
             <dependency>
                 <groupId>jakarta.xml.bind</groupId>
                 <artifactId>jakarta.xml.bind-api</artifactId>
-                <version>4.0.5</version>
             </dependency>
             <dependency>
                 <groupId>net.java.dev.jna</groupId>
@@ -305,7 +356,7 @@
             <dependency>
                 <groupId>org.apache.httpcomponents</groupId>
                 <artifactId>httpcore</artifactId>
-                <version>4.4.16</version>
+                <version>${httpcomponents5.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.jetbrains</groupId>
@@ -320,7 +371,6 @@
             <dependency>
                 <groupId>io.swagger.core.v3</groupId>
                 <artifactId>swagger-annotations</artifactId>
-                <version>3.0.0</version>
             </dependency>
             <dependency>
                 <groupId>org.yaml</groupId>
@@ -336,12 +386,10 @@
             <dependency>
                 <groupId>com.github.docker-java</groupId>
                 <artifactId>docker-java</artifactId>
-                <version>3.7.1</version>
             </dependency>
             <dependency>
                 <groupId>com.github.docker-java</groupId>
                 <artifactId>docker-java-transport-httpclient5</artifactId>
-                <version>3.7.1</version>
             </dependency>
             <dependency>
                 <groupId>it.geosolutions</groupId>
@@ -361,17 +409,21 @@
             <dependency>
                 <groupId>org.mock-server</groupId>
                 <artifactId>mockserver-netty</artifactId>
-                <version>9.4.1</version>
             </dependency>
             <dependency>
                 <groupId>org.mock-server</groupId>
                 <artifactId>mockserver-client-java</artifactId>
-                <version>9.4.1</version>
             </dependency>
             <dependency>
                 <groupId>com.moandjiezana.toml</groupId>
                 <artifactId>toml4j</artifactId>
                 <version>0.7.2</version>
+            </dependency>
+
+            <dependency>
+                <groupId>uk.ac.cam.cares.jps</groupId>
+                <artifactId>jps-base-lib</artifactId>
+                <version>${revision}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
