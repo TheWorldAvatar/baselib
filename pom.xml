@@ -214,7 +214,7 @@
         </dependency>
         <!-- TBoxGeneration uses ExtensionFileFilter from JCommon. -->
         <dependency>
-            <groupId>jfree</groupId>
+            <groupId>org.jfree</groupId>
             <artifactId>jcommon</artifactId>
         </dependency>
         <dependency>
