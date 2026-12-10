@@ -494,13 +494,12 @@
                         <!-- Copies JAR depenencies into lib directory -->
                         <execution>
                             <id>copy-jar-dependencies</id>
-                            <phase>prepare-package</phase>
                             <goals>
                                 <goal>copy-dependencies</goal>
                             </goals>
                             <configuration>
                                 <includeScope>runtime</includeScope>
-                                <useRepositoryLayout>false</useRepositoryLayout>
+                                <useRepositoryLayout>true</useRepositoryLayout>
                                 <outputDirectory>${project.build.directory}/lib</outputDirectory>
                             </configuration>
                         </execution>
