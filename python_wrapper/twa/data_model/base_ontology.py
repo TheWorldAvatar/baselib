@@ -1577,11 +1577,14 @@ class BaseClass(BaseModel, validate_assignment=True, validate_default=True):
         return set(tuple(list_keys_to_exclude))
 
     def __eq__(self, other: Any) -> bool:
-        try:
+        if isinstance(other, BaseClass):
             return self.instance_iri == other.instance_iri
-        except TypeError:
-            # if other doesn't have instance_iri, then it's not comparable
-            return False
+        if isinstance(other, str):
+            # an object and its IRI are treated the same in set operations (consistent with __hash__)
+            # this is needed as the cache stores IRIs while the fields can hold objects
+            return self.instance_iri == other
+        # anything else is not comparable
+        return False
 
     __hash_cache__ = None
     def __hash__(self):
