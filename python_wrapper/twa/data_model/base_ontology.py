@@ -1208,7 +1208,7 @@ class BaseClass(BaseModel, validate_assignment=True, validate_default=True):
     def _create_cache(self, recursive_depth: int = 0, traversed_iris: set = None):
         """
         This function creates a cache of the instance of the calling class.
-        The recursion stops when the IRI is traversed already.
+        The recursion stops when the IRI is traversed already or the recursive_depth is reached.
 
         Args:
             recursive_depth (int): The depth of the recursion, 0 means no recursion, -1 means infinite recursion, n means n-level recursion
@@ -1221,17 +1221,22 @@ class BaseClass(BaseModel, validate_assignment=True, validate_default=True):
         if self.instance_iri in traversed_iris:
             return
         traversed_iris.add(self.instance_iri)
-        for f, cached in self._latest_cache.items():
-            f_tp = get_args(self.__class__.model_fields[f].annotation)[0] if type(self.__class__.model_fields[f].annotation) == _UnionGenericAlias else self.__class__.model_fields[f].annotation
-            if ObjectProperty._is_inherited(f_tp):
-                _o = getattr(self, f) if getattr(self, f) is not None else set()
-                disconnected_object_properties = cached - _o
-                for o in disconnected_object_properties:
-                    obj = KnowledgeGraph.get_object_from_lookup(o)
-                    if obj is not None:
-                        obj._create_cache(recursive_depth, traversed_iris)
+        # behaviour of recursive_depth follows _collect_diff_to_graph, so that only the objects whose diff
+        # was collected (and pushed) get their cache refreshed, otherwise unpushed changes of deeper objects
+        # would be marked as synced and never pushed
+        flag_recurse = abs(recursive_depth) > 0
+        next_recursive_depth = max(recursive_depth - 1, 0) if recursive_depth > -1 else max(recursive_depth - 1, -1)
+        if flag_recurse:
+            for f, cached in self._latest_cache.items():
+                f_tp = get_args(self.__class__.model_fields[f].annotation)[0] if type(self.__class__.model_fields[f].annotation) == _UnionGenericAlias else self.__class__.model_fields[f].annotation
+                if ObjectProperty._is_inherited(f_tp):
+                    _o = getattr(self, f) if getattr(self, f) is not None else set()
+                    disconnected_object_properties = cached - _o
+                    for o in disconnected_object_properties:
+                        obj = KnowledgeGraph.get_object_from_lookup(o)
+                        if obj is not None:
+                            obj._create_cache(next_recursive_depth, traversed_iris)
         # secondly (and finally), create cache for all currently connected properties
-        recursive_depth = max(recursive_depth - 1, 0) if recursive_depth > -1 else max(recursive_depth - 1, -1)
         for f, field_info in self.__class__.model_fields.items():
             tp = get_args(field_info.annotation)[0] if type(field_info.annotation) == _UnionGenericAlias else field_info.annotation
             if DatatypeProperty._is_inherited(tp):
@@ -1243,12 +1248,13 @@ class BaseClass(BaseModel, validate_assignment=True, validate_default=True):
                     if isinstance(o, BaseClass):
                         # this function will be useful when pushing a brand new (nested) object to knowledge graph
                         # so that the cache of those objects appeared at deeper recursive_depth are also updated
-                        o._create_cache(recursive_depth, traversed_iris)
+                        if flag_recurse:
+                            o._create_cache(next_recursive_depth, traversed_iris)
                         _set_for_comparison.add(o.instance_iri)
                     elif isinstance(o, str):
                         obj = KnowledgeGraph.get_object_from_lookup(o)
-                        if obj is not None:
-                            obj._create_cache(recursive_depth, traversed_iris)
+                        if obj is not None and flag_recurse:
+                            obj._create_cache(next_recursive_depth, traversed_iris)
                         _set_for_comparison.add(o)
                     else:
                         raise Exception(f"Unsupported datatype {type(o)} for range of object property {self}")
