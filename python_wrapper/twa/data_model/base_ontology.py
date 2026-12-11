@@ -1454,16 +1454,17 @@ class BaseClass(BaseModel, validate_assignment=True, validate_default=True):
         if self.instance_iri in traversed_iris:
             return g_to_remove, g_to_add
         traversed_iris.add(self.instance_iri)
+        # behaviour of recursive_depth: 0 means no recursion, -1 means infinite recursion, n means n-level recursion
+        # NOTE this is only revelant for object properties
+        # NOTE the depth is decided once per object (i.e. per level), not per field,
+        # otherwise each field would see a smaller depth than the previous one
+        flag_collect = abs(recursive_depth) > 0
+        next_recursive_depth = max(recursive_depth - 1, 0) if recursive_depth > -1 else max(recursive_depth - 1, -1)
         for f, field_info in self.__class__.model_fields.items():
             # enable handling Optional[]
             tp: ObjectProperty | DatatypeProperty = get_args(field_info.annotation)[0] if type(field_info.annotation) == _UnionGenericAlias else field_info.annotation
             if BaseProperty._is_inherited(tp):
                 # # TODO optimise the below codes
-                # behaviour of recursive_depth: 0 means no recursion, -1 means infinite recursion, n means n-level recursion
-                # NOTE this is only revelant for object properties
-                flag_collect = abs(recursive_depth) > 0
-                recursive_depth = max(recursive_depth - 1, 0) if recursive_depth > -1 else max(recursive_depth - 1, -1)
-
                 p_cache = self._latest_cache.get(f, set())
                 if p_cache is None:
                     p_cache = set() # allows set operations
@@ -1491,7 +1492,7 @@ class BaseClass(BaseModel, validate_assignment=True, validate_default=True):
                         d_py = d if isinstance(d, BaseClass) else KnowledgeGraph.get_object_from_lookup(d)
                         # only collect the diff if the object exists in the memory, otherwise it's not necessary
                         if d_py is not None:
-                            g_to_remove, g_to_add = d_py._collect_diff_to_graph(g_to_remove, g_to_add, recursive_depth, traversed_iris)
+                            g_to_remove, g_to_add = d_py._collect_diff_to_graph(g_to_remove, g_to_add, next_recursive_depth, traversed_iris)
 
             elif f == 'rdfs_comment':
                 rdfs_comment_cache = self._latest_cache.get(f, set())
