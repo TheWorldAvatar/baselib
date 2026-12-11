@@ -10,8 +10,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import net.postgis.jdbc.geometry.Point;
@@ -30,7 +30,7 @@ public class TimeSeriesPostGISIntegrationWithoutConnTest {
     private static DockerImageName myImage = DockerImageName.parse("postgis/postgis:14-3.3")
             .asCompatibleSubstituteFor("postgres");
     @Container
-    private static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(myImage);
+    private static PostgreSQLContainer postgres = new PostgreSQLContainer(myImage);
 
     // RDB client
     protected TimeSeriesRDBClientInterface<Integer> tsClient;

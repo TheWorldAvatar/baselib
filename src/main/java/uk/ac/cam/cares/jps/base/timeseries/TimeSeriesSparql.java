@@ -186,9 +186,9 @@ public class TimeSeriesSparql {
     public void setKBClient(TripleStoreClientInterface kbClient) {
         this.kbClient = kbClient;
     }
-    /////////////////////////////////
+    ///////////////////////////////
     // AVERAGE TIME SERIES UTILITIES
-    ////////////////////////////////
+    //////////////////////////////
 
     /**
      * Returns the custom duration object containing the numerical duration value
@@ -673,8 +673,6 @@ public class TimeSeriesSparql {
             if (avgTsIris == 1) {
                 removeAverageTimeSeries(tsIRI);
             } else {
-                // sub query to search for all triples with tsIRI as the subject/object
-                SubSelect sub = GraphPatterns.select();
                 Variable predicate1 = SparqlBuilder.var("a");
                 Variable predicate2 = SparqlBuilder.var("b");
                 Variable subject = SparqlBuilder.var("c");
@@ -682,11 +680,10 @@ public class TimeSeriesSparql {
 
                 TriplePattern deleteTp1 = iri(tsIRI).has(predicate1, object);
                 TriplePattern deleteTp2 = subject.has(predicate2, iri(tsIRI));
-                sub.select(predicate1, predicate2, subject, object).where(deleteTp1, deleteTp2);
 
                 // insert subquery into main sparql update
                 ModifyQuery modify = Queries.MODIFY();
-                modify.delete(deleteTp1, deleteTp2).where(sub);
+                modify.delete(deleteTp1, deleteTp2).where(deleteTp1.optional(), deleteTp2.optional());
 
                 kbClient.setQuery(modify.getQueryString());
                 kbClient.executeUpdate();

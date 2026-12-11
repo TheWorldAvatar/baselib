@@ -151,7 +151,7 @@ class DerivationClientIntegrationTest {
         // step 2: create numberOfIRIs random derivations
         List<List<String>> entitiesList = generateIRIs(numberOfIRIs);
         List<List<String>> inputsList = generateIRIs(numberOfIRIs);
-        List<String> derivations = devClient.bulkCreateDerivations(entitiesList, agentIriList, inputsList);
+        Assertions.assertNotNull(devClient.bulkCreateDerivations(entitiesList, agentIriList, inputsList));
         System.out.println(System.currentTimeMillis() / 1000);
         System.out.println("Created " + numberOfIRIs + " derivations");
 
@@ -257,9 +257,9 @@ class DerivationClientIntegrationTest {
         Assertions.assertEquals(retrievedInputsAt, newtime);
     }
 
-    ////////////////////
+    //////////////////
     // Helper methods //
-    ////////////////////
+    //////////////////
     boolean derivationsInstantiated(List<String> entities, String agentIRI,
             List<String> inputs, String derivation, String derivationType) {
         StringBuilder query = new StringBuilder();

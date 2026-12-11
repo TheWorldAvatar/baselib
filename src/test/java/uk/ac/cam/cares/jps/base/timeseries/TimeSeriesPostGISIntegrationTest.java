@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.utility.DockerImageName;
 
@@ -21,14 +21,11 @@ import uk.ac.cam.cares.jps.base.exception.JPSRuntimeException;
 import uk.ac.cam.cares.jps.base.query.RemoteRDBStoreClient;
 
 public class TimeSeriesPostGISIntegrationTest {
-    private static final String user = "postgres";
-    private static final String password = "postgres";
     // Create Docker container with postgis image from Docker Hub
     private static DockerImageName myImage = DockerImageName.parse("postgis/postgis:14-3.3")
             .asCompatibleSubstituteFor("postgres");
     @Container
-    private static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(myImage).withUsername(user)
-            .withPassword(password);
+    private static PostgreSQLContainer postgres = new PostgreSQLContainer(myImage);
     // RDB client
     protected TimeSeriesRDBClientInterface<Integer> tsClient;
     private static RemoteRDBStoreClient rdbStoreClient;
@@ -38,7 +35,8 @@ public class TimeSeriesPostGISIntegrationTest {
     public static void initialiseRDBStoreClient() {
         postgres.start();
         // RemoteRDBStoreClient
-        rdbStoreClient = new RemoteRDBStoreClient(postgres.getJdbcUrl(), user, password);
+        rdbStoreClient = new RemoteRDBStoreClient(postgres.getJdbcUrl(), postgres.getUsername(),
+                postgres.getPassword());
     }
 
     @BeforeEach

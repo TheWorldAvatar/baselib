@@ -17,7 +17,9 @@
         <jena.jdbc.version>4.10.0</jena.jdbc.version>
         <glassfish.jersey.version>3.1.12</glassfish.jersey.version>
         <slf4j.version>2.0.20</slf4j.version>
-        <httpcomponents5.version>5.6.5</httpcomponents5.version>
+        <httpcomponents.version>4.5.14</httpcomponents.version>
+        <httpcomponents5.core.version>5.5</httpcomponents5.core.version>
+        <httpcomponents5.client.version>5.6.5</httpcomponents5.client.version>
         <spring.version>7.1.0</spring.version>
         <mockito.version>5.25.0</mockito.version>
         <jakarta.bom.version>11.0.0</jakarta.bom.version>
@@ -35,20 +37,118 @@
         <owlapi.version>5.5.1</owlapi.version>
         <commons-validator.version>1.11.0</commons-validator.version>
         <commons-io.version>2.22.0</commons-io.version>
-        <jcommon.version>1.0.16</jcommon.version>
+        <jcommon.version>1.0.24</jcommon.version>
         <postgis.version>2025.1.1</postgis.version>
         <fasterxml.jackson.version>2.23.0</fasterxml.jackson.version>
         <tools.jackson.version>3.3.0</tools.jackson.version>
         <jmh.version>1.37</jmh.version>
+        <netty.version>4.2.22.Final</netty.version>
+        <mockserver.version>9.4.1</mockserver.version>
+        <dockerjava.version>3.7.1</dockerjava.version>
+        <swagger.version>3.0.0</swagger.version>
+        <jetty.version>12.1.16</jetty.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
 
             <dependency>
-                <groupId>uk.ac.cam.cares.jps</groupId>
-                <artifactId>jps-base-lib</artifactId>
-                <version>${revision}</version>
+                <groupId>org.apache.httpcomponents.client5</groupId>
+                <artifactId>httpclient5</artifactId>
+                <version>${httpcomponents5.client.version}</version>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/org.eclipse.jetty/jetty-bom -->
+            <dependency>
+                <groupId>org.eclipse.jetty</groupId>
+                <artifactId>jetty-bom</artifactId>
+                <version>${jetty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/org.slf4j/slf4j-bom -->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-bom</artifactId>
+                <version>${slf4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/org.junit/junit-bom -->
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit-jupiter.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/org.mockito/mockito-bom -->
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-bom</artifactId>
+                <version>${mockito.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-bom -->
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-bom</artifactId>
+                <version>${log4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/jakarta.platform/jakarta.jakartaee-bom -->
+            <dependency>
+                <groupId>jakarta.platform</groupId>
+                <artifactId>jakarta.jakartaee-bom</artifactId>
+                <version>${jakarta.bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/com.google.guava/guava-bom -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava-bom</artifactId>
+                <version>${guava.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source:
+            https://mvnrepository.com/artifact/org.apache.httpcomponents.core5/httpcore5-bom -->
+            <dependency>
+                <groupId>org.apache.httpcomponents.core5</groupId>
+                <artifactId>httpcore5-bom</artifactId>
+                <version>${httpcomponents5.core.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.apache.httpcomponents</groupId>
+                <artifactId>httpclient</artifactId>
+                <version>${httpcomponents.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.httpcomponents</groupId>
+                <artifactId>httpclient-cache</artifactId>
+                <version>${httpcomponents.version}</version>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/io.netty/netty-bom -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- Source: https://mvnrepository.com/artifact/com.fasterxml.jackson/jackson-bom -->
@@ -101,56 +201,11 @@
                 <scope>import</scope>
             </dependency>
 
-            <!-- Source: https://mvnrepository.com/artifact/jakarta.platform/jakarta.jakartaee-bom -->
-            <dependency>
-                <groupId>jakarta.platform</groupId>
-                <artifactId>jakarta.jakartaee-bom</artifactId>
-                <version>${jakarta.bom.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
             <!-- Source: https://mvnrepository.com/artifact/org.springframework/spring-framework-bom -->
             <dependency>
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-framework-bom</artifactId>
                 <version>${spring.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <!-- Source: https://mvnrepository.com/artifact/org.slf4j/slf4j-bom -->
-            <dependency>
-                <groupId>org.slf4j</groupId>
-                <artifactId>slf4j-bom</artifactId>
-                <version>${slf4j.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <!-- Source: https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-bom -->
-            <dependency>
-                <groupId>org.apache.logging.log4j</groupId>
-                <artifactId>log4j-bom</artifactId>
-                <version>${log4j.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <!-- Source: https://mvnrepository.com/artifact/org.junit/junit-bom -->
-            <dependency>
-                <groupId>org.junit</groupId>
-                <artifactId>junit-bom</artifactId>
-                <version>${junit-jupiter.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <!-- Source: https://mvnrepository.com/artifact/org.mockito/mockito-bom -->
-            <dependency>
-                <groupId>org.mockito</groupId>
-                <artifactId>mockito-bom</artifactId>
-                <version>${mockito.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -164,31 +219,52 @@
                 <scope>import</scope>
             </dependency>
 
-            <!-- Versions for dependencies used directly by this project. -->
+            <!-- Source: https://mvnrepository.com/artifact/org.mock-server/mockserver-bom -->
+            <dependency>
+                <groupId>org.mock-server</groupId>
+                <artifactId>mockserver-bom</artifactId>
+                <version>${mockserver.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/com.github.docker-java/docker-java-bom -->
+            <dependency>
+                <groupId>com.github.docker-java</groupId>
+                <artifactId>docker-java-bom</artifactId>
+                <version>${dockerjava.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/io.swagger.core.v3/swagger-bom -->
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-bom</artifactId>
+                <version>${swagger.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/org.jooq/jooq-bom -->
             <dependency>
                 <groupId>org.jooq</groupId>
-                <artifactId>jooq</artifactId>
+                <artifactId>jooq-bom</artifactId>
                 <version>${jooq.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
+
+            <!-- Versions for dependencies used directly by this project. -->
             <dependency>
                 <groupId>org.postgresql</groupId>
                 <artifactId>postgresql</artifactId>
                 <version>${postgresql.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.google.guava</groupId>
-                <artifactId>guava</artifactId>
-                <version>${guava.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.json</groupId>
                 <artifactId>json</artifactId>
                 <version>${json.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.httpcomponents.client5</groupId>
-                <artifactId>httpclient5</artifactId>
-                <version>${httpcomponents5.version}</version>
             </dependency>
             <dependency>
                 <groupId>commons-codec</groupId>
@@ -225,8 +301,10 @@
                 <artifactId>opencsv</artifactId>
                 <version>${opencsv.version}</version>
             </dependency>
+
+            <!-- Source: https://mvnrepository.com/artifact/org.jfree/jcommon -->
             <dependency>
-                <groupId>jfree</groupId>
+                <groupId>org.jfree</groupId>
                 <artifactId>jcommon</artifactId>
                 <version>${jcommon.version}</version>
             </dependency>
@@ -270,6 +348,79 @@
                 <groupId>at.yawk.lz4</groupId>
                 <artifactId>lz4-java</artifactId>
                 <version>[1.11.4,)</version>
+            </dependency>
+
+            <dependency>
+                <groupId>commons-logging</groupId>
+                <artifactId>commons-logging</artifactId>
+                <version>1.4.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.code.gson</groupId>
+                <artifactId>gson</artifactId>
+                <version>2.15.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.errorprone</groupId>
+                <artifactId>error_prone_annotations</artifactId>
+                <version>2.53.0</version>
+            </dependency>
+            <dependency>
+                <groupId>net.java.dev.jna</groupId>
+                <artifactId>jna</artifactId>
+                <version>5.19.1</version>
+            </dependency>
+            <dependency>
+                <groupId>org.antlr</groupId>
+                <artifactId>antlr4-runtime</artifactId>
+                <version>4.13.2</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jetbrains</groupId>
+                <artifactId>annotations</artifactId>
+                <version>26.1.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jspecify</groupId>
+                <artifactId>jspecify</artifactId>
+                <version>1.0.1</version>
+            </dependency>
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>2.7</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.theworldavatar</groupId>
+                <artifactId>podman-java-client</artifactId>
+                <version>4.4.0-3</version>
+            </dependency>
+            <dependency>
+                <groupId>it.geosolutions</groupId>
+                <artifactId>geoserver-manager</artifactId>
+                <version>1.7.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.odiszapc</groupId>
+                <artifactId>nginxparser</artifactId>
+                <version>0.9.6</version>
+            </dependency>
+            <dependency>
+                <groupId>it.unibz.inf.ontop</groupId>
+                <artifactId>ontop-system-sql-owlapi</artifactId>
+                <version>5.5.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.moandjiezana.toml</groupId>
+                <artifactId>toml4j</artifactId>
+                <version>0.7.2</version>
+            </dependency>
+
+            <dependency>
+                <groupId>uk.ac.cam.cares.jps</groupId>
+                <artifactId>jps-base-lib</artifactId>
+                <version>${revision}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -322,20 +473,17 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-jar-plugin</artifactId>
                     <version>3.5.1</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-war-plugin</artifactId>
+                    <version>3.5.1</version>
                     <configuration>
-                        <archive>
-                            <manifest>
-                                <!-- Adds the copied dependencies to the classpath so the .jar can
-                                find them at runtime. -->
-                                <addClasspath>true</addClasspath>
-                                <classpathPrefix>./lib/</classpathPrefix>
-                                <classpathLayoutType>simple</classpathLayoutType>
-                                <useUniqueVersions>false</useUniqueVersions>
-                            </manifest>
-                        </archive>
-                        <outputDirectory>${project.build.directory}</outputDirectory>
+                        <warName>${project.artifactId}##${project.version}</warName>
                     </configuration>
                 </plugin>
+
 
                 <!-- Downloads and extracts ZIP archives from Maven repository -->
                 <plugin>
@@ -346,13 +494,12 @@
                         <!-- Copies JAR depenencies into lib directory -->
                         <execution>
                             <id>copy-jar-dependencies</id>
-                            <phase>prepare-package</phase>
                             <goals>
                                 <goal>copy-dependencies</goal>
                             </goals>
                             <configuration>
                                 <includeScope>runtime</includeScope>
-                                <useRepositoryLayout>false</useRepositoryLayout>
+                                <useRepositoryLayout>true</useRepositoryLayout>
                                 <outputDirectory>${project.build.directory}/lib</outputDirectory>
                             </configuration>
                         </execution>
@@ -362,6 +509,31 @@
                 <plugin>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.6.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-clean-plugin</artifactId>
+                    <version>3.3.2</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>3.3.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-install-plugin</artifactId>
+                    <version>3.1.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>3.1.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-site-plugin</artifactId>
+                    <version>3.12.1</version>
                 </plugin>
             </plugins>
         </pluginManagement>

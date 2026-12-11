@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jooq.Condition;
+import org.jooq.Constraint;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.InsertValuesStep1;
@@ -35,6 +36,7 @@ import org.jooq.Table;
 import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.jooq.impl.DefaultDataType;
+import org.jooq.impl.QOM.GenerationMode;
 import org.jooq.impl.SQLDataType;
 
 import net.postgis.jdbc.geometry.Geometry;
@@ -74,7 +76,7 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
     private String schema = null;
     // Time series column field (for RDB)
     private final Field<T> timeColumn;
-    private final Field<?> theOtherTimeColumn;
+    private final Field<Double> theOtherTimeColumn;
 
     private static final String TS_DATA_IRI_TABLE = "time_series_data_iri";
     private static final String TS_DATA_TABLE = "time_series_data";
@@ -86,15 +88,15 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
     private static final String DATA_TYPE_INDEX = "data_type_index";
     private static final Field<Integer> DATA_TYPE_INDEX_COLUMN = DSL.field(DSL.name(DATA_TYPE_INDEX), Integer.class);
     private static final Field<Integer> DATA_TYPE_INDEX_COLUMN_SERIAL = DSL.field(DSL.name(DATA_TYPE_INDEX),
-            SQLDataType.INTEGER.identity(true));// makes the value increment automatically
+            SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));// makes the value increment automatically
 
     private static final String DATA_IRI_INDEX = "data_iri_index";
     private static final Field<Integer> DATA_IRI_INDEX_COLUMN = DSL.field(DSL.name(DATA_IRI_INDEX), Integer.class);
     private static final Field<Integer> DATA_IRI_INDEX_COLUMN_SERIAL = DSL.field(DSL.name(DATA_IRI_INDEX),
-            SQLDataType.INTEGER.identity(true));
+            SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
     private static final Field<Integer> DATA_INDEX_COLUMN = DSL.field(DSL.name("id"),
-            SQLDataType.INTEGER.identity(true));
+            SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
     private static final Field<String> UNIT_COLUMN = DSL.field(DSL.name("unit"), String.class);
 
@@ -125,16 +127,14 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
             timeColumn = DSL.field(DSL.name(TIME_TIMESTAMP_COLUMN),
                     DefaultDataType.getDataType(DIALECT, timeClass).nullable(false));
             // dummy column
-            theOtherTimeColumn = DSL.field(DSL.name(TIME_NUMBER_COLUMN),
-                    DefaultDataType.getDataType(DIALECT, Double.class));
+            theOtherTimeColumn = null;
 
         } else if (Number.class.isAssignableFrom(timeClass)) {
             // number case
             timeColumn = DSL.field(DSL.name(TIME_NUMBER_COLUMN),
                     DefaultDataType.getDataType(DIALECT, timeClass).nullable(false));
             // dummy column
-            theOtherTimeColumn = DSL.field(DSL.name(TIME_TIMESTAMP_COLUMN),
-                    DefaultDataType.getDataType(DIALECT, Instant.class));
+            theOtherTimeColumn = null;
         } else {
             throw new JPSRuntimeException("Unsupported time class: " + timeClass.getSimpleName());
         }
@@ -242,7 +242,7 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
             // special case, both time columns are used
             if (timeClass == Instant.class) {
                 InsertValuesStep5<Record, T, Double, Integer, Object, String> insertStep = context
-                        .insertInto(getDSLTable(TS_DATA_TABLE)).columns(timeColumn, (Field<Double>) theOtherTimeColumn,
+                        .insertInto(getDSLTable(TS_DATA_TABLE)).columns(timeColumn, theOtherTimeColumn,
                                 DATA_IRI_INDEX_COLUMN, DSL.field(DSL.name(column)), UNIT_COLUMN);
                 int numRows = 0;
                 for (String dataIri : dataIriList) {
@@ -325,8 +325,10 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
     private DataColumnMetadata getDataColumnMetadata(List<String> dataIriList, Connection conn) {
         DSLContext context = DSL.using(conn);
 
-        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_TYPE_INDEX), SQLDataType.INTEGER.identity(true));
-        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_TYPE_INDEX), SQLDataType.INTEGER.identity(true));
+        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_TYPE_INDEX),
+                SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
+        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_TYPE_INDEX),
+                SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
         Result<Record3<String, String, Integer>> queryResult;
         try {
@@ -663,8 +665,10 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
     public T getMaxTime(String dataIRI, Connection conn) {
         DSLContext context = DSL.using(conn);
 
-        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_IRI_INDEX), SQLDataType.INTEGER.identity(true));
-        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_IRI_INDEX), SQLDataType.INTEGER.identity(true));
+        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_IRI_INDEX),
+                SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
+        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_IRI_INDEX),
+                SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
         return context.select(timeColumn)
                 .from(getDSLTable(TS_DATA_TABLE).as("a"))
@@ -676,8 +680,10 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
     public T getMinTime(String dataIRI, Connection conn) {
         DSLContext context = DSL.using(conn);
 
-        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_IRI_INDEX), SQLDataType.INTEGER.identity(true));
-        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_IRI_INDEX), SQLDataType.INTEGER.identity(true));
+        Field<Integer> aliasedField1 = DSL.field(DSL.name("a", DATA_IRI_INDEX),
+                SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
+        Field<Integer> aliasedField2 = DSL.field(DSL.name("b", DATA_IRI_INDEX),
+                SQLDataType.INTEGER.identityMode(GenerationMode.ALWAYS));
 
         return context.select(timeColumn)
                 .from(getDSLTable(TS_DATA_TABLE).as("a"))
@@ -890,7 +896,10 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
 
         // add data columns
         List<Field<?>> columns = new ArrayList<>(
-                Arrays.asList(DATA_INDEX_COLUMN, timeColumn, theOtherTimeColumn, DATA_IRI_INDEX_COLUMN, UNIT_COLUMN));
+                Arrays.asList(DATA_INDEX_COLUMN, timeColumn, DATA_IRI_INDEX_COLUMN, UNIT_COLUMN));
+        if (null != theOtherTimeColumn) {
+            columns.add(theOtherTimeColumn);
+        }
         for (Class<?> clas : PRECONFIGURED_DATA_CLASSES) {
             columns.add(DSL.field(DSL.name(getColumnName(clas, PRECONFIGURED_SRID)), clas));
         }
@@ -898,14 +907,18 @@ public class TimeSeriesRDBClientOntop<T> implements TimeSeriesRDBClientInterface
         // row id used for ontop
         DSLContext context = DSL.using(conn, DIALECT);
 
+        List<Constraint> constraints = List.of(
+                DSL.primaryKey(DATA_INDEX_COLUMN),
+                DSL.foreignKey(DATA_IRI_INDEX_COLUMN)
+                        .references(getDSLTable(TS_DATA_IRI_TABLE), DATA_IRI_INDEX_COLUMN)
+                        .onDeleteCascade(),
+                DSL.unique(DATA_IRI_INDEX_COLUMN, timeColumn));
+        if (null != theOtherTimeColumn) {
+            constraints = new ArrayList<>(constraints);
+            constraints.add(DSL.unique(DATA_IRI_INDEX_COLUMN, theOtherTimeColumn));
+        }
         context.createTableIfNotExists(getDSLTable(TS_DATA_TABLE))
-                .columns(columns).constraints(
-                        DSL.primaryKey(DATA_INDEX_COLUMN),
-                        DSL.foreignKey(DATA_IRI_INDEX_COLUMN)
-                                .references(getDSLTable(TS_DATA_IRI_TABLE), DATA_IRI_INDEX_COLUMN)
-                                .onDeleteCascade(),
-                        DSL.unique(DATA_IRI_INDEX_COLUMN, timeColumn),
-                        DSL.unique(DATA_IRI_INDEX_COLUMN, theOtherTimeColumn))
+                .columns(columns).constraints(constraints)
                 .execute();
 
         // geometry columns need to be added separately due to jooq's restrictions

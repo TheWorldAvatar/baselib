@@ -19,15 +19,14 @@ import org.jooq.Record;
 import org.jooq.SQLDialect;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import uk.ac.cam.cares.jps.base.exception.JPSRuntimeException;
-import uk.ac.cam.cares.jps.base.query.RemoteRDBStoreClient;
 
 /**
  * This class provides integration tests for the TimeSeriesRDBClient class
@@ -51,8 +50,6 @@ public class TimeSeriesRDBClientIntegrationTest {
     private static final String user = "postgres";
     private static final String password = "postgres";
 
-    private static RemoteRDBStoreClient rdbStoreClient;
-
     private static Connection conn;
 
     // RDB client
@@ -72,12 +69,6 @@ public class TimeSeriesRDBClientIntegrationTest {
     private static List<List<?>> dataToAdd_1;
     private static List<List<?>> dataToAdd_1v2;
     private static List<List<?>> dataToAdd_2;
-
-    @BeforeAll
-    public static void initialiseRDBStoreClient() {
-        // initialize RemoteRDBStoreClient
-        rdbStoreClient = new RemoteRDBStoreClient(dbURL, user, password);
-    }
 
     @BeforeAll
     // Connect to the database before any test (will spin up the Docker container
