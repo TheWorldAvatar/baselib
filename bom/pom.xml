@@ -17,7 +17,7 @@
         <jena.jdbc.version>4.10.0</jena.jdbc.version>
         <glassfish.jersey.version>3.1.12</glassfish.jersey.version>
         <slf4j.version>2.0.20</slf4j.version>
-        <httpcomponents5.version>5.6.5</httpcomponents5.version>
+        <httpcomponents5.version>5.7</httpcomponents5.version>
         <spring.version>7.1.0</spring.version>
         <mockito.version>5.25.0</mockito.version>
         <jakarta.bom.version>11.0.0</jakarta.bom.version>
