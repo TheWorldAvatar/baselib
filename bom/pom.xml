@@ -37,7 +37,7 @@
         <commons-io.version>2.22.0</commons-io.version>
         <jcommon.version>1.0.16</jcommon.version>
         <postgis.version>2025.1.1</postgis.version>
-        <fasterxml.jackson.version>2.23.0</fasterxml.jackson.version>
+        <fasterxml.jackson.version>2.23.1</fasterxml.jackson.version>
         <tools.jackson.version>3.3.0</tools.jackson.version>
         <jmh.version>1.37</jmh.version>
     </properties>
