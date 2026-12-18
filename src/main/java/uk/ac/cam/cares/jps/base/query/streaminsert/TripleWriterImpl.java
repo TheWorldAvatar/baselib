@@ -1,7 +1,5 @@
 package uk.ac.cam.cares.jps.base.query.streaminsert;
 
-import static org.eclipse.rdf4j.sparqlbuilder.rdf.Rdf.iri;
-
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.UncheckedIOException;

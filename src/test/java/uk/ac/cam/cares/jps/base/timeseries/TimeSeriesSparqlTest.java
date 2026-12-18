@@ -11,7 +11,6 @@ import java.util.function.Consumer;
 
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.jena.datatypes.xsd.XSDDatatype;
-import org.apache.jena.ontology.OntModel;
 import org.apache.jena.query.Query;
 import org.apache.jena.query.QueryExecution;
 import org.apache.jena.query.QueryExecutionFactory;
@@ -27,6 +26,7 @@ import org.apache.jena.riot.Lang;
 import org.apache.jena.riot.RDFDataMgr;
 import org.apache.jena.update.UpdateAction;
 import org.apache.jena.update.UpdateRequest;
+import org.apache.jena.vocabulary.RDF;
 import org.apache.jena.vocabulary.RDFS;
 import org.json.JSONArray;
 import org.junit.jupiter.api.AfterEach;
@@ -81,14 +81,14 @@ public class TimeSeriesSparqlTest {
     // It will use a jena model to execute queries on.
     private static class MockKnowledgeBaseClient extends RemoteStoreClient {
 
-        private final OntModel kb;
+        private final Model kb;
         private String query;
 
-        MockKnowledgeBaseClient(OntModel kb) {
+        MockKnowledgeBaseClient(Model kb) {
             this.kb = kb;
         }
 
-        public OntModel getKnowledgeBase() {
+        public Model getKnowledgeBase() {
             return kb;
         }
 
@@ -225,7 +225,7 @@ public class TimeSeriesSparqlTest {
 
     @BeforeEach
     public void initialiseSparqlClient() {
-        OntModel kb = ModelFactory.createOntologyModel();
+        Model kb = ModelFactory.createDefaultModel();
         mockClient = new MockKnowledgeBaseClient(kb);
         sparqlClient = new TimeSeriesSparql(mockClient);
     }
@@ -276,25 +276,25 @@ public class TimeSeriesSparqlTest {
 
         sparqlClient.initTS(timeSeriesKgMetadata, dbURL, schema, timeClass, rdbClientClass);
         // Retrieve the updated knowledge base from the mock client
-        OntModel testKnowledgeBase = mockClient.getKnowledgeBase();
+        Model testKnowledgeBase = mockClient.getKnowledgeBase();
 
         // Test that the IRIs are correctly set as individuals
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(tsIRI1));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(tsIRI1));
         for (String iri : dataIRI1) {
-            Assertions.assertNotNull(testKnowledgeBase.getIndividual(iri));
+            Assertions.assertNotNull(testKnowledgeBase.getResource(iri));
         }
         String avgPeriodIRI = sparqlClient.getAveragingPeriod(tsIRI1);
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(avgPeriodIRI));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(avgPeriodIRI));
 
         // Test timeseries instance
         Assertions.assertEquals(TimeSeriesSparql.TIMESERIES_NAMESPACE + "AverageTimeSeries",
-                testKnowledgeBase.getIndividual(tsIRI1).getRDFType().getURI());
-        RDFNode object = testKnowledgeBase.getIndividual(tsIRI1)
+                testKnowledgeBase.getResource(tsIRI1).getPropertyResourceValue(RDF.type).getURI());
+        RDFNode object = testKnowledgeBase.getResource(tsIRI1)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasRDB"))
                 .getObject();
         Assertions.assertTrue(object.isLiteral());
         Assertions.assertEquals(dbURL, object.asLiteral().getString());
-        object = testKnowledgeBase.getIndividual(tsIRI1)
+        object = testKnowledgeBase.getResource(tsIRI1)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeUnit"))
                 .getObject();
         Assertions.assertTrue(object.isLiteral());
@@ -302,7 +302,7 @@ public class TimeSeriesSparqlTest {
 
         // Test that data IRIs are attached to time series instance
         for (String iri : dataIRI1) {
-            object = testKnowledgeBase.getIndividual(iri)
+            object = testKnowledgeBase.getResource(iri)
                     .getProperty(
                             ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries"))
                     .getObject();
@@ -311,7 +311,7 @@ public class TimeSeriesSparqlTest {
         }
 
         // Averaging Period IRI
-        object = testKnowledgeBase.getIndividual(tsIRI1)
+        object = testKnowledgeBase.getResource(tsIRI1)
                 .getProperty(
                         ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasAveragingPeriod"))
                 .getObject();
@@ -319,13 +319,13 @@ public class TimeSeriesSparqlTest {
         Assertions.assertEquals(avgPeriodIRI, object.asResource().getURI());
 
         // Temporal unit linked to averaging period IRI
-        object = testKnowledgeBase.getIndividual(avgPeriodIRI)
+        object = testKnowledgeBase.getResource(avgPeriodIRI)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.NS_TIME + "unitType")).getObject();
         Assertions.assertTrue(object.isResource());
         Assertions.assertEquals(temporalUnit1, object.asResource().getURI());
 
         // Numerical duration linked to averaging period
-        object = testKnowledgeBase.getIndividual(avgPeriodIRI)
+        object = testKnowledgeBase.getResource(avgPeriodIRI)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.NS_TIME + "numericDuration")).getObject();
         Assertions.assertTrue(object.isLiteral());
         Assertions.assertEquals(numericDuration1, object.asLiteral().getDouble(), epsilon);
@@ -342,11 +342,11 @@ public class TimeSeriesSparqlTest {
         sparqlClient.initTS(timeSeriesKgMetadata2, dbURL, schema, timeClass, rdbClientClass);
         // check both time series is attched to the same averaging period
         Assertions.assertEquals(
-                testKnowledgeBase.getIndividual(tsIRI1)
+                testKnowledgeBase.getResource(tsIRI1)
                         .getProperty(ResourceFactory
                                 .createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasAveragingPeriod"))
                         .getObject().asResource().getURI(),
-                testKnowledgeBase.getIndividual(tsIRI2)
+                testKnowledgeBase.getResource(tsIRI2)
                         .getProperty(ResourceFactory
                                 .createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasAveragingPeriod"))
                         .getObject().asResource().getURI());
@@ -361,7 +361,8 @@ public class TimeSeriesSparqlTest {
         Exception exception = Assertions.assertThrows(JPSRuntimeException.class,
                 () -> sparqlClient.initTS(timeSeriesKgMetadata3, dbURL, schema, timeClass, rdbClientClass));
         String errorMessage = exception.getMessage();
-        Assertions.assertTrue(errorMessage.contains("One or more of the provided data IRI has an existing time series"));
+        Assertions
+                .assertTrue(errorMessage.contains("One or more of the provided data IRI has an existing time series"));
         Assertions.assertTrue(errorMessage.contains(TimeSeriesSparql.class.getSimpleName()));
 
         // clear existing time series
@@ -420,7 +421,7 @@ public class TimeSeriesSparqlTest {
         Assertions.assertFalse(sparqlClient.checkDataHasTimeSeries("http://data5"));
 
         // Retrieve test knowledge base
-        OntModel testKnowledgeBase = mockClient.getKnowledgeBase();
+        Model testKnowledgeBase = mockClient.getKnowledgeBase();
         // Add a data IRI with a property that is not attached to a time series
         testKnowledgeBase.add(testKnowledgeBase.createResource(dataIRI2.get(0)), RDFS.comment,
                 "Data IRI without timeseries");
@@ -467,7 +468,7 @@ public class TimeSeriesSparqlTest {
         }
 
         // Retrieve test knowledge base
-        OntModel testKnowledgeBase = mockClient.getKnowledgeBase();
+        Model testKnowledgeBase = mockClient.getKnowledgeBase();
         // Add a data IRI with a property
         testKnowledgeBase.add(testKnowledgeBase.createResource(dataIRI2.get(0)), RDFS.comment,
                 "Data IRI without timeseries");
@@ -582,11 +583,11 @@ public class TimeSeriesSparqlTest {
         // Initialise time series in kb
         sparqlClient.initTS(timeSeriesKgMetadata, dbURL, schema, timeClass, rdbClientClass);
         // Retrieve the updated knowledge base from the mock client
-        OntModel testKnowledgeBase = mockClient.getKnowledgeBase();
+        Model testKnowledgeBase = mockClient.getKnowledgeBase();
 
         // Test that data IRIs are attached to time series instance
         for (String iri : dataIRI1) {
-            RDFNode object = testKnowledgeBase.getIndividual(iri)
+            RDFNode object = testKnowledgeBase.getResource(iri)
                     .getProperty(
                             ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries"))
                     .getObject();
@@ -595,7 +596,7 @@ public class TimeSeriesSparqlTest {
         }
         sparqlClient.insertTimeSeriesAssociation(dataIRIThatGetsAdded, tsIRI1);
         // Test that new attached data IRI is really attached to time series instance
-        RDFNode object = testKnowledgeBase.getIndividual(dataIRIThatGetsAdded)
+        RDFNode object = testKnowledgeBase.getResource(dataIRIThatGetsAdded)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries"))
                 .getObject();
         Assertions.assertTrue(object.isResource());
@@ -617,7 +618,7 @@ public class TimeSeriesSparqlTest {
         } catch (Exception e) {
             Assertions.assertTrue(e.getMessage().contains("does not exists in the Knowledge Graph"));
             // Test that new attached data IRI is still attached to time series instance
-            object = testKnowledgeBase.getIndividual(dataIRIThatGetsAdded)
+            object = testKnowledgeBase.getResource(dataIRIThatGetsAdded)
                     .getProperty(
                             ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries"))
                     .getObject();
@@ -641,12 +642,12 @@ public class TimeSeriesSparqlTest {
         // Initialise time series in kb
         sparqlClient.initTS(timeSeriesKgMetadata, dbURL, schema, timeClass, rdbClientClass);
         // Retrieve the updated knowledge base from the mock client
-        OntModel testKnowledgeBase = mockClient.getKnowledgeBase();
+        Model testKnowledgeBase = mockClient.getKnowledgeBase();
 
         // Add different property to data IRI for which the connection should be removed
         // to ensure it stays in the KG
-        testKnowledgeBase.getIndividual(dataIRIThatGetsRemoved)
-                .addComment(testKnowledgeBase.createLiteral("This data IRI should not be connected to a time series"));
+        testKnowledgeBase.getResource(dataIRIThatGetsRemoved)
+                .addLiteral(RDFS.comment, "This data IRI should not be connected to a time series");
 
         // Remove association to one of the data IRIs
         sparqlClient.removeTimeSeriesAssociation(dataIRIThatGetsRemoved);
@@ -655,11 +656,11 @@ public class TimeSeriesSparqlTest {
         sparqlClient.removeTimeSeriesAssociation(dataIRI2.get(0));
 
         // Check that time series is still in the Knowledge Graph
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(tsIRI1));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(tsIRI1));
         // Check that the remaining data IRIs are still attached to the time series
         for (String iri : dataIRI1) {
             if (!iri.equals(dataIRIThatGetsRemoved)) {
-                RDFNode object = testKnowledgeBase.getIndividual(iri)
+                RDFNode object = testKnowledgeBase.getResource(iri)
                         .getProperty(
                                 ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries"))
                         .getObject();
@@ -669,8 +670,8 @@ public class TimeSeriesSparqlTest {
         }
         // Check that the data for which the connection was removed does exist but the
         // connection was removed
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(dataIRIThatGetsRemoved));
-        Assertions.assertNull(testKnowledgeBase.getIndividual(dataIRIThatGetsRemoved)
+        Assertions.assertNotNull(testKnowledgeBase.getResource(dataIRIThatGetsRemoved));
+        Assertions.assertNull(testKnowledgeBase.getResource(dataIRIThatGetsRemoved)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries")));
 
         TimeSeriesKgMetadata timeSeriesKgMetadata2 = new TimeSeriesKgMetadata(tsIRI2);
@@ -683,7 +684,7 @@ public class TimeSeriesSparqlTest {
         // Remove association to the only attached data IRI, which will remove the whole
         // time series instance
         sparqlClient.removeTimeSeriesAssociation(dataIRI2.get(0));
-        Assertions.assertNull(testKnowledgeBase.getIndividual(tsIRI2));
+        Assertions.assertFalse(testKnowledgeBase.containsResource(ResourceFactory.createResource(tsIRI2)));
     }
 
     @Test
@@ -706,27 +707,27 @@ public class TimeSeriesSparqlTest {
         sparqlClient.initTS(timeSeriesKgMetadata2, dbURL, schema, timeClass, rdbClientClass);
 
         // Retrieve the updated knowledge base from the mock client
-        OntModel testKnowledgeBase = mockClient.getKnowledgeBase();
+        Model testKnowledgeBase = mockClient.getKnowledgeBase();
 
         // Add different property to one of the data IRI for which the time series will
         // be removed to ensure it stays in the KG
-        testKnowledgeBase.getIndividual(dataIRI1.get(0))
-                .addComment(testKnowledgeBase.createLiteral("This data IRI should not be connected to a time series"));
+        testKnowledgeBase.getResource(dataIRI1.get(0))
+                .addLiteral(RDFS.comment, "This data IRI should not be connected to a time series");
 
         // Remove the first time series
         sparqlClient.removeTimeSeries(tsIRI1);
 
         // Check that time series does not exist anymore
-        Assertions.assertNull(testKnowledgeBase.getIndividual(tsIRI1));
+        Assertions.assertFalse(testKnowledgeBase.containsResource(ResourceFactory.createResource(tsIRI1)));
         // Check that the one data IRI still exists and is not attached to the time
         // series
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(dataIRI1.get(0)));
-        Assertions.assertNull(testKnowledgeBase.getIndividual(dataIRI1.get(0))
+        Assertions.assertNotNull(testKnowledgeBase.getResource(dataIRI1.get(0)));
+        Assertions.assertNull(testKnowledgeBase.getResource(dataIRI1.get(0))
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries")));
         // Check that other series does still exist and the data is still attached
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(tsIRI2));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(tsIRI2));
         for (String iri : dataIRI2) {
-            RDFNode object = testKnowledgeBase.getIndividual(iri)
+            RDFNode object = testKnowledgeBase.getResource(iri)
                     .getProperty(
                             ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries"))
                     .getObject();
@@ -737,18 +738,18 @@ public class TimeSeriesSparqlTest {
         // Initialise time series 1 back in kb
         sparqlClient.initTS(timeSeriesKgMetadata, dbURL, schema, timeClass, rdbClientClass);
         String avgPeriod = sparqlClient.getAveragingPeriod(tsIRI2);
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(avgPeriod));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(avgPeriod));
 
         // Remove average time series with averaging period connected to only one time
         // series
         sparqlClient.removeTimeSeries(tsIRI2);
-        Assertions.assertNull(testKnowledgeBase.getIndividual(tsIRI2));
-        Assertions.assertNull(testKnowledgeBase.getIndividual(avgPeriod));
+        Assertions.assertFalse(testKnowledgeBase.containsResource(ResourceFactory.createResource(tsIRI2)));
+        Assertions.assertFalse(testKnowledgeBase.containsResource(ResourceFactory.createResource(avgPeriod)));
 
         // Check that other series does still exist and the data is still attached
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(tsIRI1));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(tsIRI1));
         for (String iri : dataIRI1) {
-            RDFNode object = testKnowledgeBase.getIndividual(iri)
+            RDFNode object = testKnowledgeBase.getResource(iri)
                     .getProperty(
                             ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries"))
                     .getObject();
@@ -767,10 +768,10 @@ public class TimeSeriesSparqlTest {
         sparqlClient.initTS(timeSeriesKgMetadata, dbURL, schema, timeClass, rdbClientClass);
         sparqlClient.initTS(timeSeriesKgMetadata2, dbURL, schema, timeClass, rdbClientClass);
         avgPeriod = sparqlClient.getAveragingPeriod(tsIRI1);
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(avgPeriod));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(avgPeriod));
 
         // check both time series is attached to the same averaging period
-        Assertions.assertEquals(avgPeriod, testKnowledgeBase.getIndividual(tsIRI2)
+        Assertions.assertEquals(avgPeriod, testKnowledgeBase.getResource(tsIRI2)
                 .getProperty(
                         ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasAveragingPeriod"))
                 .getObject().asResource().getURI());
@@ -779,29 +780,29 @@ public class TimeSeriesSparqlTest {
         sparqlClient.removeTimeSeries(tsIRI1);
 
         // Check that time series does not exist anymore
-        Assertions.assertNull(testKnowledgeBase.getIndividual(tsIRI1));
+        Assertions.assertFalse(testKnowledgeBase.containsResource(ResourceFactory.createResource(tsIRI1)));
 
         // Check that the averaging period IRI still exists and is attached to the 2nd
         // average time series
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(avgPeriod));
-        Assertions.assertEquals(avgPeriod, testKnowledgeBase.getIndividual(tsIRI2)
+        Assertions.assertNotNull(testKnowledgeBase.getResource(avgPeriod));
+        Assertions.assertEquals(avgPeriod, testKnowledgeBase.getResource(tsIRI2)
                 .getProperty(
                         ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasAveragingPeriod"))
                 .getObject().asResource().getURI());
         Assertions.assertEquals(temporalUnit1,
-                testKnowledgeBase.getIndividual(avgPeriod)
+                testKnowledgeBase.getResource(avgPeriod)
                         .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.NS_TIME + "unitType")).getObject()
                         .asResource().getURI());
         Assertions.assertEquals(numericDuration1,
-                testKnowledgeBase.getIndividual(avgPeriod)
+                testKnowledgeBase.getResource(avgPeriod)
                         .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.NS_TIME + "numericDuration"))
                         .getObject().asLiteral().getDouble(),
                 epsilon);
 
         // Check that other series does still exist and the data is still attached
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(tsIRI2));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(tsIRI2));
         for (String iri : dataIRI2) {
-            RDFNode object = testKnowledgeBase.getIndividual(iri)
+            RDFNode object = testKnowledgeBase.getResource(iri)
                     .getProperty(
                             ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries"))
                     .getObject();
@@ -828,22 +829,22 @@ public class TimeSeriesSparqlTest {
         sparqlClient.initTS(timeSeriesKgMetadata2, dbURL, schema, timeClass, rdbClientClass);
 
         // Retrieve the updated knowledge base from the mock client
-        OntModel testKnowledgeBase = mockClient.getKnowledgeBase();
+        Model testKnowledgeBase = mockClient.getKnowledgeBase();
 
         // Add different property to one of the data IRIs to ensure it stays in the KG
-        testKnowledgeBase.getIndividual(dataIRI1.get(0))
-                .addComment(testKnowledgeBase.createLiteral("This data IRI should not be connected to a time series"));
+        testKnowledgeBase.getResource(dataIRI1.get(0))
+                .addLiteral(RDFS.comment, "This data IRI should not be connected to a time series");
 
         // Remove all time series
         sparqlClient.removeAllTimeSeries();
 
         // Check that time series does not exist anymore
-        Assertions.assertNull(testKnowledgeBase.getIndividual(tsIRI1));
-        Assertions.assertNull(testKnowledgeBase.getIndividual(tsIRI2));
+        Assertions.assertFalse(testKnowledgeBase.containsResource(ResourceFactory.createResource(tsIRI1)));
+        Assertions.assertFalse(testKnowledgeBase.containsResource(ResourceFactory.createResource(tsIRI2)));
         // Check that the one data IRI still exists and is not attached to the time
         // series
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(dataIRI1.get(0)));
-        Assertions.assertNull(testKnowledgeBase.getIndividual(dataIRI1.get(0))
+        Assertions.assertNotNull(testKnowledgeBase.getResource(dataIRI1.get(0)));
+        Assertions.assertNull(testKnowledgeBase.getResource(dataIRI1.get(0))
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries")));
     }
 
@@ -875,7 +876,7 @@ public class TimeSeriesSparqlTest {
             sparqlClient.bulkInitTS(Arrays.asList(timeSeriesKgMetadata, timeSeriesKgMetadata2), dbURL, schema,
                     timeClass, rdbClientClass);
         }
-        OntModel testKnowledgeBase = mockClient.getKnowledgeBase();
+        Model testKnowledgeBase = mockClient.getKnowledgeBase();
 
         Property hasRDB = ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasRDB");
         Property hasTimeUnit = ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeUnit");
@@ -910,11 +911,13 @@ public class TimeSeriesSparqlTest {
         }
 
         // for tsIRI1 of InstantaneousTimeSeries type
-        Assertions.assertEquals(testKnowledgeBase.getIndividual(tsIRI1).getRDFType(), instantaneousTimeSeries);
+        Assertions.assertEquals(testKnowledgeBase.getResource(tsIRI1).getPropertyResourceValue(RDF.type),
+                instantaneousTimeSeries);
 
         // for tsIRI2 of AverageTimeSeries type
         ts = ResourceFactory.createResource(tsIRI2);
-        Assertions.assertEquals(testKnowledgeBase.getIndividual(tsIRI2).getRDFType(), averageTimeSeries);
+        Assertions.assertEquals(testKnowledgeBase.getResource(tsIRI2).getPropertyResourceValue(RDF.type),
+                averageTimeSeries);
         Assertions.assertTrue(testKnowledgeBase.contains(ts, hasAveragingPeriod, avgPeriod));
         Assertions.assertTrue(testKnowledgeBase.contains(avgPeriod, unitType,
                 ResourceFactory.createResource(TimeSeriesSparql.NS_TIME + "unitYear")));
@@ -1010,24 +1013,24 @@ public class TimeSeriesSparqlTest {
         // Initialise AVERAGE time series in knowledge base
         sparqlClient.reInitTS(timeSeriesKgMetadata, dbURL, schema, timeClass, rdbClientClass);
         // Retrieve the updated knowledge base from the mock client
-        OntModel testKnowledgeBase = mockClient.getKnowledgeBase();
+        Model testKnowledgeBase = mockClient.getKnowledgeBase();
 
         // Test that the IRIs are correctly set as individuals
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(tsIRI1));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(tsIRI1));
         for (String iri : dataIRI1) {
-            Assertions.assertNotNull(testKnowledgeBase.getIndividual(iri));
+            Assertions.assertNotNull(testKnowledgeBase.getResource(iri));
         }
-        Assertions.assertNotNull(testKnowledgeBase.getIndividual(durIRI));
+        Assertions.assertNotNull(testKnowledgeBase.getResource(durIRI));
 
         // Test timeseries instance
         Assertions.assertEquals(TimeSeriesSparql.TIMESERIES_NAMESPACE + "AverageTimeSeries",
-                testKnowledgeBase.getIndividual(tsIRI1).getRDFType().getURI());
-        RDFNode object = testKnowledgeBase.getIndividual(tsIRI1)
+                testKnowledgeBase.getResource(tsIRI1).getPropertyResourceValue(RDF.type).getURI());
+        RDFNode object = testKnowledgeBase.getResource(tsIRI1)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasRDB"))
                 .getObject();
         Assertions.assertTrue(object.isLiteral());
         Assertions.assertEquals(dbURL, object.asLiteral().getString());
-        object = testKnowledgeBase.getIndividual(tsIRI1)
+        object = testKnowledgeBase.getResource(tsIRI1)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeUnit"))
                 .getObject();
         Assertions.assertTrue(object.isLiteral());
@@ -1035,7 +1038,7 @@ public class TimeSeriesSparqlTest {
 
         // Test that data IRIs are attached to time series instance
         for (String iri : dataIRI1) {
-            object = testKnowledgeBase.getIndividual(iri)
+            object = testKnowledgeBase.getResource(iri)
                     .getProperty(
                             ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasTimeSeries"))
                     .getObject();
@@ -1044,7 +1047,7 @@ public class TimeSeriesSparqlTest {
         }
 
         // Averaging Period IRI
-        object = testKnowledgeBase.getIndividual(tsIRI1)
+        object = testKnowledgeBase.getResource(tsIRI1)
                 .getProperty(
                         ResourceFactory.createProperty(TimeSeriesSparql.TIMESERIES_NAMESPACE + "hasAveragingPeriod"))
                 .getObject();
@@ -1052,13 +1055,13 @@ public class TimeSeriesSparqlTest {
         Assertions.assertEquals(durIRI, object.asResource().getURI());
 
         // Temporal unit linked to averaging period IRI
-        object = testKnowledgeBase.getIndividual(durIRI)
+        object = testKnowledgeBase.getResource(durIRI)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.NS_TIME + "unitType")).getObject();
         Assertions.assertTrue(object.isResource());
         Assertions.assertEquals(temporalUnit1, object.asResource().getURI());
 
         // Numerical duration linked to averaging period
-        object = testKnowledgeBase.getIndividual(durIRI)
+        object = testKnowledgeBase.getResource(durIRI)
                 .getProperty(ResourceFactory.createProperty(TimeSeriesSparql.NS_TIME + "numericDuration")).getObject();
         Assertions.assertTrue(object.isLiteral());
         Assertions.assertEquals(numericDuration1, object.asLiteral().getDouble(), epsilon);
@@ -1073,7 +1076,8 @@ public class TimeSeriesSparqlTest {
         Exception exception = Assertions.assertThrows(JPSRuntimeException.class,
                 () -> sparqlClient.reInitTS(timeSeriesKgMetadata2, dbURL, schema, timeClass, rdbClientClass));
         String errorMessage = exception.getMessage();
-        Assertions.assertTrue(errorMessage.contains("One or more of the provided data IRI has an existing time series"));
+        Assertions
+                .assertTrue(errorMessage.contains("One or more of the provided data IRI has an existing time series"));
         Assertions.assertTrue(errorMessage.contains(TimeSeriesSparql.class.getSimpleName()));
 
         // Trying to init average time series with a negative duration value should
