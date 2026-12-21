@@ -13,7 +13,7 @@
         <maven.compiler.release>25</maven.compiler.release>
         <log4j.version>2.26.1</log4j.version>
         <rdf4j.version>6.1.0</rdf4j.version>
-        <jena.version>6.3.0</jena.version>
+        <jena.version>6.4.0</jena.version>
         <jena.jdbc.version>4.10.0</jena.jdbc.version>
         <glassfish.jersey.version>3.1.12</glassfish.jersey.version>
         <slf4j.version>2.0.20</slf4j.version>
