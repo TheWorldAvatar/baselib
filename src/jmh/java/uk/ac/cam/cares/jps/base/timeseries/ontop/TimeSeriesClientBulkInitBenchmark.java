@@ -27,7 +27,7 @@ import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.TearDown;
 import org.openjdk.jmh.annotations.Threads;
 import org.openjdk.jmh.annotations.Warmup;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import uk.ac.cam.cares.jps.base.BlazegraphContainer;
@@ -55,7 +55,7 @@ public class TimeSeriesClientBulkInitBenchmark {
     private final BlazegraphContainer blazegraph = new BlazegraphContainer();
     private final DockerImageName myImage = DockerImageName.parse("postgis/postgis:18-3.7")
             .asCompatibleSubstituteFor("postgres");
-    private final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(myImage);
+    private final PostgreSQLContainer postgres = new PostgreSQLContainer(myImage);
 
     private TimeSeriesClient<Instant> tsClient;
     private RemoteRDBStoreClient rdbStoreClient;

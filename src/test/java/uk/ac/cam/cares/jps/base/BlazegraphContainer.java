@@ -16,21 +16,26 @@ public class BlazegraphContainer extends GenericContainer<BlazegraphContainer> {
     public static final String BLAZEGRAPH_URL_PATH = "/blazegraph/namespace/kb/sparql";
     public static final String DELETE_ALL_QUERY = "DELETE {?s ?p ?o.} WHERE {?s ?p ?o.}";
 
-    private boolean authenticated;
+    private final boolean authenticated;
 
     public BlazegraphContainer() {
-        super(DockerImageName.parse("ghcr.io/cambridge-cares/blazegraph:1.2.0"));
-        withExposedPorts(8080);
-        waitingFor(Wait.forHttp(BLAZEGRAPH_URL_PATH));
+        this(false);
     }
 
-    public BlazegraphContainer withAuthentication() {
-        withEnv("BLAZEGRAPH_PASSWORD_FILE", BLAZEGRAPH_PASSWORD_FILE);
-        withEnv("BLAZEGRAPH_USER", USERNAME);
-        withCopyToContainer(Transferable.of(PASSWORD), BLAZEGRAPH_PASSWORD_FILE);
-        waitingFor(Wait.forHttp(BLAZEGRAPH_URL_PATH).withBasicCredentials(USERNAME, PASSWORD));
-        authenticated = true;
-        return this;
+    public BlazegraphContainer(boolean authenticated) {
+        super(DockerImageName.parse("ghcr.io/cambridge-cares/blazegraph:1.2.0"));
+        this.authenticated = authenticated;
+
+        withExposedPorts(8080);
+
+        if (authenticated) {
+            withEnv("BLAZEGRAPH_PASSWORD_FILE", BLAZEGRAPH_PASSWORD_FILE);
+            withEnv("BLAZEGRAPH_USER", USERNAME);
+            withCopyToContainer(Transferable.of(PASSWORD), BLAZEGRAPH_PASSWORD_FILE);
+            waitingFor(Wait.forHttp(BLAZEGRAPH_URL_PATH).withBasicCredentials(USERNAME, PASSWORD));
+        } else {
+            waitingFor(Wait.forHttp(BLAZEGRAPH_URL_PATH));
+        }
     }
 
     public String getURL() {

@@ -9,7 +9,7 @@ class JPSRuntimeExceptionTest {
 	// Create arbitrary Throwable cause (ArithmeticException: / by zero)
 		public Throwable createRuntimeExceptionCause(int a, int b) {
 			try {
-				int c = a / b;
+				int _ = a / b;
 			} catch (ArithmeticException e) {
 				return e;
 			}

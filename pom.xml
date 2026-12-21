@@ -24,16 +24,6 @@
         </repository>
     </repositories>
 
-    <!-- Build Configuration -->
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-            </plugin>
-        </plugins>
-    </build>
-
     <!-- Repository locations to deploy to -->
     <distributionManagement>
         <repository>
@@ -214,7 +204,7 @@
         </dependency>
         <!-- TBoxGeneration uses ExtensionFileFilter from JCommon. -->
         <dependency>
-            <groupId>jfree</groupId>
+            <groupId>org.jfree</groupId>
             <artifactId>jcommon</artifactId>
         </dependency>
         <dependency>
@@ -307,7 +297,7 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>3.8.0</version>
+                        <version>3.9.0</version>
                         <executions>
                             <execution>
                                 <id>add-jmh-source</id>
