@@ -37,6 +37,10 @@ updates:
           - "*"
         update-types:
           - "patch"
+    ignore:
+      - dependency-name: "org.glassfish.jersey:jersey-bom"
+        update-types:
+          - "version-update:semver-major"
     labels:
       - "dependencies"
       - "maven"
