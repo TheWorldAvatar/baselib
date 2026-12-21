@@ -18,9 +18,9 @@
         <glassfish.jersey.version>3.1.12</glassfish.jersey.version>
         <slf4j.version>2.0.20</slf4j.version>
         <httpcomponents.version>4.5.14</httpcomponents.version>
-        <httpcomponents5.core.version>5.5</httpcomponents5.core.version>
-        <httpcomponents5.client.version>5.6.5</httpcomponents5.client.version>
-        <spring.version>7.1.0</spring.version>
+        <httpcomponents5.core.version>5.5.1</httpcomponents5.core.version>
+        <httpcomponents5.client.version>5.7</httpcomponents5.client.version>
+        <spring.version>7.1.1</spring.version>
         <mockito.version>5.25.0</mockito.version>
         <jakarta.bom.version>11.0.0</jakarta.bom.version>
         <jooq.version>3.21.10</jooq.version>
@@ -31,7 +31,7 @@
         <py4j.version>0.10.9.9</py4j.version>
         <jgrapht.version>1.5.3</jgrapht.version>
         <junit-jupiter.version>6.1.3</junit-jupiter.version>
-        <wiremock.version>3.13.2</wiremock.version>
+        <wiremock.version>3.13.3</wiremock.version>
         <testcontainers.version>2.0.5</testcontainers.version>
         <opencsv.version>5.12.0</opencsv.version>
         <owlapi.version>5.5.1</owlapi.version>
@@ -39,8 +39,8 @@
         <commons-io.version>2.22.0</commons-io.version>
         <jcommon.version>1.0.24</jcommon.version>
         <postgis.version>2025.1.1</postgis.version>
-        <fasterxml.jackson.version>2.23.0</fasterxml.jackson.version>
-        <tools.jackson.version>3.3.0</tools.jackson.version>
+        <fasterxml.jackson.version>2.23.1</fasterxml.jackson.version>
+        <tools.jackson.version>3.3.1</tools.jackson.version>
         <jmh.version>1.37</jmh.version>
         <netty.version>4.2.22.Final</netty.version>
         <mockserver.version>9.4.1</mockserver.version>
@@ -508,7 +508,7 @@
 
                 <plugin>
                     <artifactId>maven-surefire-plugin</artifactId>
-                    <version>3.6.1</version>
+                    <version>3.7.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -518,12 +518,12 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-resources-plugin</artifactId>
-                    <version>3.3.1</version>
+                    <version>3.5.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-install-plugin</artifactId>
-                    <version>3.1.1</version>
+                    <version>3.2.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -533,7 +533,12 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-site-plugin</artifactId>
-                    <version>3.12.1</version>
+                    <version>3.22.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>build-helper-maven-plugin</artifactId>
+                    <version>3.9.0</version>
                 </plugin>
             </plugins>
         </pluginManagement>
