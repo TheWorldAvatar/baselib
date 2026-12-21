@@ -19,7 +19,7 @@
         <slf4j.version>2.0.20</slf4j.version>
         <httpcomponents.version>4.5.14</httpcomponents.version>
         <httpcomponents5.core.version>5.5.1</httpcomponents5.core.version>
-        <httpcomponents5.client.version>5.7</httpcomponents5.client.version>
+        <httpcomponents5.client.version>5.6.5</httpcomponents5.client.version>
         <spring.version>7.1.1</spring.version>
         <mockito.version>5.25.0</mockito.version>
         <jakarta.bom.version>11.0.0</jakarta.bom.version>
