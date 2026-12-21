@@ -11,7 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 
 import uk.ac.cam.cares.jps.base.BlazegraphContainer;
@@ -22,7 +22,7 @@ public class TimeSeriesClientFactoryTest {
     @Container
     private static final BlazegraphContainer blazegraph = new BlazegraphContainer();
     @Container
-    private static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
+    private static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16.0");
     static RemoteStoreClient remoteStoreClient;
     static RemoteRDBStoreClient remoteRDBStoreClient;
     static TimeSeriesRDBClient<Instant> timeSeriesRDBClient = new TimeSeriesRDBClient<>(Instant.class);

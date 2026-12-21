@@ -4,13 +4,56 @@
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
 version: 2
+# Following guidance at https://dev.developer-portal.service.justice.gov.uk/guidelines/dependabot-guidelines
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    labels:
+      - "dependencies"
+      - "github-actions"
   - package-ecosystem: "maven" # See documentation for possible values
-    directory: "/" # Location of package manifests
+    directories: # Location of package manifests
+      - "/bom"
     registries: "*"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    cooldown:
+      default-days: 0
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 3
+    # A dependency joins the first group it matches, so plugin updates (of any
+    # version type) go to "maven-plugins" before the patch group is considered.
+    groups:
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "*-maven-plugin"
+      # Dependabot cannot group by groupId automatically, so each groupId with
+      # several managed artifacts needs its own group here.
+      apache-jena:
+        patterns:
+          - "org.apache.jena:*"
+      eclipse-rdf4j:
+        patterns:
+          - "org.eclipse.rdf4j:*"
+      apache-httpcomponents:
+        patterns:
+          - "org.apache.httpcomponents:*"
+      openjdk-jmh:
+        patterns:
+          - "org.openjdk.jmh:*"
+      patch-updates:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
+    ignore:
+      - dependency-name: "org.glassfish.jersey:jersey-bom"
+        update-types:
+          - "version-update:semver-major"
+    labels:
+      - "dependencies"
+      - "maven"

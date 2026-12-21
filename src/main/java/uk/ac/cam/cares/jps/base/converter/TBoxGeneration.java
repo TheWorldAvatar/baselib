@@ -564,17 +564,13 @@ public class TBoxGeneration implements ITBoxGeneration {
 	 */
 	private void readEachColumn(List<String> line)
 			throws IOException, JPSRuntimeException, OWLOntologyCreationException {
-		String[] tokens = line.toArray(new String[line.size()]);
-		int tokenNumber = 0;
-		for (String token : tokens) {
-			switch (++tokenNumber) {
-			case 1:
-				readSourceColumn(tokens[tokenNumber - 1]);
-				break;
-			case 2:
-				readTypeColumn(tokens, tokenNumber - 1);
-				break;
-			}
+		if (line.isEmpty()) {
+			return;
+		}
+		String[] tokens = line.toArray(new String[0]);
+		readSourceColumn(tokens[0]);
+		if (tokens.length > 1) {
+			readTypeColumn(tokens, 1);
 		}
 	}
 

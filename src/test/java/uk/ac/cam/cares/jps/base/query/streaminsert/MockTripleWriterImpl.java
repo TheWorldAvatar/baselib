@@ -4,20 +4,20 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.StringWriter;
 
-import org.apache.jena.ontology.OntModel;
+import org.apache.jena.rdf.model.Model;
 import org.apache.jena.riot.Lang;
 import org.apache.jena.riot.RDFDataMgr;
 
 public class MockTripleWriterImpl extends TripleWriterImpl {
 
-    private final OntModel kb;
+    private final Model kb;
     private final StringWriter stringWriter;
 
-    public MockTripleWriterImpl(OntModel kb) {
+    public MockTripleWriterImpl(Model kb) {
         this(kb, new StringWriter());
     }
 
-    private MockTripleWriterImpl(OntModel kb, StringWriter stringWriter) {
+    private MockTripleWriterImpl(Model kb, StringWriter stringWriter) {
         super(stringWriter);
         this.kb = kb;
         this.stringWriter = stringWriter;

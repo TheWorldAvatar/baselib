@@ -1,6 +1,6 @@
 package uk.ac.cam.cares.jps.base.derivation;
 
-import org.apache.jena.ontology.OntModel;
+import org.apache.jena.rdf.model.Model;
 import org.apache.jena.query.Query;
 import org.apache.jena.query.QueryExecution;
 import org.apache.jena.query.QueryExecutionFactory;
@@ -14,14 +14,14 @@ import uk.ac.cam.cares.jps.base.query.JenaResultSetFormatter;
 import uk.ac.cam.cares.jps.base.query.RemoteStoreClient;
 
 public class MockDevStoreClient extends RemoteStoreClient {
-    private final OntModel kb;
+    private final Model kb;
     private String query;
 
-    MockDevStoreClient(OntModel kb) {
+    MockDevStoreClient(Model kb) {
         this.kb = kb;
     }
 
-    public OntModel getKnowledgeBase() {
+    public Model getKnowledgeBase() {
         return kb;
     }
 
