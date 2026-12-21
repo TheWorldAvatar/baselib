@@ -25,6 +25,18 @@ updates:
       semver-major-days: 14
       semver-minor-days: 7
       semver-patch-days: 3
+    # A dependency joins the first group it matches, so plugin updates (of any
+    # version type) go to "maven-plugins" before the patch group is considered.
+    groups:
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "*-maven-plugin"
+      patch-updates:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
     labels:
       - "dependencies"
       - "maven"
