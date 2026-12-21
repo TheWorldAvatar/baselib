@@ -12,7 +12,6 @@
     </parent>
     <groupId>uk.ac.cam.cares.jps</groupId>
     <artifactId>jps-base-lib</artifactId>
-    <version>${revision}</version>
     <packaging>jar</packaging>
 
     <!-- Repository locations to fetch from -->
@@ -297,7 +296,6 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>3.9.0</version>
                         <executions>
                             <execution>
                                 <id>add-jmh-source</id>
