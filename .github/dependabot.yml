@@ -15,7 +15,6 @@ updates:
       - "github-actions"
   - package-ecosystem: "maven" # See documentation for possible values
     directories: # Location of package manifests
-      - "/"
       - "/bom"
     registries: "*"
     schedule:
