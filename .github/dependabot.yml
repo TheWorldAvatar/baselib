@@ -32,6 +32,20 @@ updates:
         patterns:
           - "org.apache.maven.plugins:*"
           - "*-maven-plugin"
+      # Dependabot cannot group by groupId automatically, so each groupId with
+      # several managed artifacts needs its own group here.
+      apache-jena:
+        patterns:
+          - "org.apache.jena:*"
+      eclipse-rdf4j:
+        patterns:
+          - "org.eclipse.rdf4j:*"
+      apache-httpcomponents:
+        patterns:
+          - "org.apache.httpcomponents:*"
+      openjdk-jmh:
+        patterns:
+          - "org.openjdk.jmh:*"
       patch-updates:
         patterns:
           - "*"
