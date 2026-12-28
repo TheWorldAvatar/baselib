@@ -26,7 +26,7 @@
         <jooq.version>3.21.10</jooq.version>
         <postgresql.version>42.7.15</postgresql.version>
         <guava.version>33.8.0-jre</guava.version>
-        <json.version>20260814</json.version>
+        <json.version>20261213</json.version>
         <commons-codec.version>1.23.0</commons-codec.version>
         <py4j.version>0.10.9.9</py4j.version>
         <jgrapht.version>1.5.3</jgrapht.version>
